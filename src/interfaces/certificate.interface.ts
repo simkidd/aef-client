@@ -19,5 +19,7 @@ export interface Certificate {
   grade?: string;
   authorizedSignatory: CertificateSignatory;
   issuingOrganization: string;
+  qrCodeUrl?: string;
+  pdfUrl?: string;
   status: string;
 }

@@ -10,11 +10,11 @@ export const certificateApi = {
 
   /** [PORTAL] Fetch all certificates issued to the currently authenticated beneficiary */
   getMy: async (): Promise<ApiResponse<Certificate[]>> => {
-    const res = await api.get('/certificates/my');
+    const res = await api.get('/certificates', { params: { my: true } });
     return res.data;
   },
 
-  /** [PUBLIC] Verify a certificate by its public verification code (used on /verify page) */
+  /** [PUBLIC] Verify a certificate by its public verification code */
   verify: async (code: string): Promise<ApiResponse<Certificate>> => {
     const res = await api.get(`/certificates/verify/${code}`);
     return res.data;
@@ -32,7 +32,16 @@ export const certificateApi = {
     overallAssessmentScore?: number;
     grade?: string;
   }): Promise<ApiResponse<Certificate>> => {
-    const res = await api.post('/certificates', data);
+    const res = await api.post('/certificates/issue', data);
     return res.data;
+  },
+
+  /**
+   * [PORTAL + ADMIN] Generate (or retrieve cached) PDF for a certificate.
+   * Returns { pdfUrl: string, cached: boolean }
+   */
+  generatePdf: async (certificateId: string): Promise<{ pdfUrl: string; cached: boolean }> => {
+    const res = await api.get(`/certificates/${certificateId}/pdf`);
+    return res.data.data;
   },
 };

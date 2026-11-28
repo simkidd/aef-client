@@ -26,9 +26,12 @@ import {
   ShieldCheck,
   Copy,
   Percent,
+  FileDown,
+  Loader2,
 } from "lucide-react";
 import { toast } from "sonner";
 import Link from "next/link";
+import { useGenerateCertificatePdfMutation } from "@/hooks/queries/useCertificateQueries";
 
 interface CertificateDetailsSheetProps {
   certificate: Certificate | null;
@@ -42,6 +45,18 @@ export const CertificateDetailsSheet: React.FC<CertificateDetailsSheetProps> = (
   onOpenChange,
 }) => {
   if (!certificate) return null;
+
+  const pdfMutation = useGenerateCertificatePdfMutation();
+
+  const handleDownloadPdf = () => {
+    if (certificate.pdfUrl) {
+      window.open(certificate.pdfUrl, "_blank");
+      return;
+    }
+    pdfMutation.mutate(certificate._id, {
+      onError: () => toast.error("Failed to generate certificate PDF."),
+    });
+  };
 
   const benName =
     typeof certificate.beneficiaryId === "object"
@@ -222,11 +237,24 @@ export const CertificateDetailsSheet: React.FC<CertificateDetailsSheetProps> = (
         </ScrollArea>
 
         {/* Footer */}
-        <SheetFooter className="p-4 border-t bg-muted/40">
+        <SheetFooter className="p-4 border-t bg-muted/40 flex gap-2">
+          <Button
+            size="sm"
+            onClick={handleDownloadPdf}
+            disabled={pdfMutation.isPending}
+            className="flex-1 text-xs gap-1.5"
+          >
+            {pdfMutation.isPending ? (
+              <><Loader2 className="h-3.5 w-3.5 animate-spin" /> Generating PDF…</>
+            ) : (
+              <><FileDown className="h-3.5 w-3.5" /> {certificate.pdfUrl ? "View PDF" : "Download PDF"}</>
+            )}
+          </Button>
           <Button
             variant="outline"
+            size="sm"
             onClick={() => onOpenChange(false)}
-            className="w-full text-xs"
+            className="flex-1 text-xs"
           >
             Close
           </Button>

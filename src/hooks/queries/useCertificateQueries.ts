@@ -35,3 +35,21 @@ export function useIssueCertificateMutation() {
     },
   });
 }
+
+/**
+ * Generates (or fetches the cached) PDF for a certificate.
+ * On success, opens the PDF URL in a new tab.
+ */
+export function useGenerateCertificatePdfMutation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (certificateId: string) => certificateApi.generatePdf(certificateId),
+    onSuccess: ({ pdfUrl }) => {
+      // Invalidate so the portal card re-fetches with the new pdfUrl
+      queryClient.invalidateQueries({ queryKey: ['certificates', 'my'] });
+      queryClient.invalidateQueries({ queryKey: ['admin-certificates'] });
+      // Open the PDF in a new tab
+      window.open(pdfUrl, '_blank');
+    },
+  });
+}
