@@ -17,6 +17,7 @@ import {
   Settings,
   Camera,
   ClipboardCheck,
+  Upload,
 } from "lucide-react";
 
 export interface NavItem {
@@ -136,6 +137,13 @@ export const ADMIN_NAV_GROUPS: NavGroup[] = [
         label: "Photo Gallery",
         href: "/admin/gallery",
         icon: Camera,
+      },
+      {
+        label: "Legacy Import",
+        href: "/admin/import",
+        icon: Upload,
+        permission: "beneficiaries:manage",
+        description: "Bulk import trainees from previous cohorts via CSV/Excel",
       },
       {
         label: "System Settings",
