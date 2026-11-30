@@ -32,7 +32,10 @@ import {
   FieldGroup,
 } from "@/components/ui/field";
 import { Loader2 } from "lucide-react";
-import { SkillArea } from "@/interfaces";
+import {
+  SkillArea,
+  CERTIFICATE_TEMPLATE_OPTIONS,
+} from "@/interfaces";
 import { useCreateProgramMutation } from "@/hooks";
 
 export const addProgramSchema = z.object({
@@ -54,6 +57,11 @@ export const addProgramSchema = z.object({
   applicationDeadline: z.string().optional(),
   published: z.boolean(),
   isFeatured: z.boolean(),
+  certificateTemplateKey: z.enum([
+    "aef-nbte-tvet",
+    "aef-standard",
+    "aef-participation",
+  ]),
 });
 
 export type AddProgramFormData = z.infer<typeof addProgramSchema>;
@@ -97,6 +105,7 @@ export function AddProgramModal({
         .split("T")[0],
       published: true,
       isFeatured: false,
+      certificateTemplateKey: "aef-nbte-tvet",
     },
   });
 
@@ -309,6 +318,34 @@ export function AddProgramModal({
                   )}
                 </Field>
               </div>
+
+              {/* Certificate Template */}
+              <Field>
+                <FieldLabel className="text-xs font-semibold">
+                  Certificate Template
+                </FieldLabel>
+                <Controller
+                  control={control}
+                  name="certificateTemplateKey"
+                  render={({ field }) => (
+                    <Select
+                      value={field.value || "aef-nbte-tvet"}
+                      onValueChange={field.onChange}
+                    >
+                      <SelectTrigger className="text-xs">
+                        <SelectValue placeholder="Select certificate template" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {CERTIFICATE_TEMPLATE_OPTIONS.map((opt) => (
+                          <SelectItem key={opt.value} value={opt.value}>
+                            {opt.label}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  )}
+                />
+              </Field>
 
               {/* Skill Areas Selector using Checkbox UI */}
               <Field>

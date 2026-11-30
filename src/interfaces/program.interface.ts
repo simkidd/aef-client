@@ -1,3 +1,5 @@
+import type { CertificateTemplateKey } from "./certificate.interface";
+
 export interface SkillArea {
   _id: string;
   name: string;
@@ -6,6 +8,7 @@ export interface SkillArea {
   description: string;
   defaultDurationWeeks: number;
   certificationType: string;
+  certificateTemplateKey?: CertificateTemplateKey;
   requiredFacilities?: string[];
   requiredEquipment?: string[];
   prerequisites?: string[];
@@ -33,6 +36,7 @@ export interface Program {
   applicationDeadline?: string;
   published: boolean;
   isFeatured: boolean;
+  certificateTemplateKey?: CertificateTemplateKey;
   stats?: {
     cohorts: number;
     applications: number;

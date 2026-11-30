@@ -31,6 +31,7 @@ import {
   FieldGroup,
 } from "@/components/ui/field";
 import { Loader2 } from "lucide-react";
+import { CERTIFICATE_TEMPLATE_OPTIONS } from "@/interfaces";
 import { useCreateSkillAreaMutation } from "@/hooks";
 import { toast } from "@/components/ui/toast";
 
@@ -42,6 +43,9 @@ export const addSkillSchema = z.object({
     .number()
     .min(1, "Duration must be at least 1 week"),
   certificationType: z.string().min(2, "Certification type is required"),
+  certificateTemplateKey: z
+    .enum(["inherit", "aef-nbte-tvet", "aef-standard", "aef-participation"])
+    .optional(),
   description: z.string().min(5, "Description must be at least 5 characters"),
   isActive: z.boolean(),
 });
@@ -73,6 +77,7 @@ export function AddSkillModal({
       category: "Renewable Energy",
       defaultDurationWeeks: 8,
       certificationType: "National Certification",
+      certificateTemplateKey: "inherit",
       description: "",
       isActive: true,
     },
@@ -86,6 +91,7 @@ export function AddSkillModal({
         category: "Renewable Energy",
         defaultDurationWeeks: 8,
         certificationType: "National Certification",
+        certificateTemplateKey: "inherit",
         description: "",
         isActive: true,
       });
@@ -105,7 +111,14 @@ export function AddSkillModal({
   });
 
   const onSubmit = (data: AddSkillFormData) => {
-    createMutation.mutate(data);
+    const payload = {
+      ...data,
+      certificateTemplateKey:
+        data.certificateTemplateKey && data.certificateTemplateKey !== "inherit"
+          ? data.certificateTemplateKey
+          : undefined,
+    };
+    createMutation.mutate(payload as any);
   };
 
   return (
@@ -251,6 +264,37 @@ export function AddSkillModal({
                   )}
                 </Field>
               </div>
+
+              {/* Certificate Template Override */}
+              <Field>
+                <FieldLabel className="text-xs font-semibold">
+                  Certificate Template Override (Optional)
+                </FieldLabel>
+                <Controller
+                  control={control}
+                  name="certificateTemplateKey"
+                  render={({ field }) => (
+                    <Select
+                      value={field.value || "inherit"}
+                      onValueChange={field.onChange}
+                    >
+                      <SelectTrigger className="text-xs">
+                        <SelectValue placeholder="Use Program Default" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="inherit">
+                          Use Program Default
+                        </SelectItem>
+                        {CERTIFICATE_TEMPLATE_OPTIONS.map((opt) => (
+                          <SelectItem key={opt.value} value={opt.value}>
+                            {opt.label}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  )}
+                />
+              </Field>
 
               {/* Description */}
               <Field>

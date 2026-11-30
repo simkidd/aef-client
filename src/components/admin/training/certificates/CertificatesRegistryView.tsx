@@ -1,13 +1,14 @@
 "use client";
 
 import React, { useState, useMemo } from "react";
-import { Plus, RefreshCw } from "lucide-react";
+import { Eye, Plus, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { CertificatesFilters } from "./CertificatesFilters";
 import { CertificatesTable } from "./CertificatesTable";
 import { CertificateDetailsSheet } from "./CertificateDetailsSheet";
 import { IssueCertificateModal } from "./IssueCertificateModal";
+import { TemplatePreviewModal } from "./TemplatePreviewModal";
 import { useCertificatesQuery } from "@/hooks/queries/useCertificateQueries";
 import { useCentresQuery, useCohortsQuery } from "@/hooks/queries";
 import { useDebounce } from "@/hooks";
@@ -26,6 +27,7 @@ export const CertificatesRegistryView: React.FC = () => {
   const [selectedCert, setSelectedCert] = useState<Certificate | null>(null);
   const [isDetailsOpen, setIsDetailsOpen] = useState(false);
   const [isIssueModalOpen, setIsIssueModalOpen] = useState(false);
+  const [isTemplatePreviewOpen, setIsTemplatePreviewOpen] = useState(false);
 
   const {
     data: certificatesData,
@@ -97,6 +99,15 @@ export const CertificatesRegistryView: React.FC = () => {
           </p>
         </div>
         <div className="flex items-center gap-2">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setIsTemplatePreviewOpen(true)}
+            className="border-border text-foreground hover:bg-muted"
+          >
+            <Eye className="h-4 w-4 mr-2" />
+            Preview Templates
+          </Button>
           <Button
             variant="outline"
             size="sm"
@@ -175,6 +186,12 @@ export const CertificatesRegistryView: React.FC = () => {
         centres={centres}
         cohorts={cohorts}
         onCertificateIssued={() => refetch()}
+      />
+
+      {/* Template Preview Modal */}
+      <TemplatePreviewModal
+        isOpen={isTemplatePreviewOpen}
+        onOpenChange={setIsTemplatePreviewOpen}
       />
     </div>
   );

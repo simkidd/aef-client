@@ -31,7 +31,11 @@ import {
   FieldGroup,
 } from "@/components/ui/field";
 import { Loader2 } from "lucide-react";
-import { Program, SkillArea } from "@/interfaces";
+import {
+  Program,
+  SkillArea,
+  CERTIFICATE_TEMPLATE_OPTIONS,
+} from "@/interfaces";
 import { useUpdateProgramMutation } from "@/hooks";
 import { addProgramSchema, AddProgramFormData } from "./AddProgramModal";
 import { toast } from "@/components/ui/toast";
@@ -87,6 +91,8 @@ export function EditProgramModal({
           : "",
         published: program.published ?? true,
         isFeatured: program.isFeatured ?? false,
+        certificateTemplateKey:
+          (program.certificateTemplateKey as any) || "aef-nbte-tvet",
       });
     }
   }, [isOpen, program, reset]);
@@ -283,6 +289,34 @@ export function EditProgramModal({
                   )}
                 </Field>
               </div>
+
+              {/* Certificate Template */}
+              <Field>
+                <FieldLabel className="text-xs font-semibold">
+                  Certificate Template
+                </FieldLabel>
+                <Controller
+                  control={control}
+                  name="certificateTemplateKey"
+                  render={({ field }) => (
+                    <Select
+                      value={field.value || "aef-nbte-tvet"}
+                      onValueChange={field.onChange}
+                    >
+                      <SelectTrigger className="text-xs">
+                        <SelectValue placeholder="Select certificate template" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {CERTIFICATE_TEMPLATE_OPTIONS.map((opt) => (
+                          <SelectItem key={opt.value} value={opt.value}>
+                            {opt.label}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  )}
+                />
+              </Field>
 
               {/* Skill Areas Selector using Checkbox UI */}
               <Field>

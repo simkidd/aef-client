@@ -20,7 +20,12 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Award, Loader2, CheckCircle2, AlertCircle } from "lucide-react";
-import { Centre, Cohort } from "@/interfaces";
+import {
+  Centre,
+  Cohort,
+  CERTIFICATE_TEMPLATE_OPTIONS,
+  CertificateTemplateKey,
+} from "@/interfaces";
 import { useIssueCertificateMutation } from "@/hooks/queries/useCertificateQueries";
 import { toast } from "sonner";
 
@@ -48,6 +53,8 @@ export const IssueCertificateModal: React.FC<IssueCertificateModalProps> = ({
   const [attendanceRate, setAttendanceRate] = useState<number>(85);
   const [assessmentScore, setAssessmentScore] = useState<number>(88);
   const [grade, setGrade] = useState("Distinction");
+  const [templateKey, setTemplateKey] = useState<CertificateTemplateKey>("aef-nbte-tvet");
+  const [certificateTitle, setCertificateTitle] = useState("");
 
   const issueMutation = useIssueCertificateMutation();
 
@@ -73,6 +80,8 @@ export const IssueCertificateModal: React.FC<IssueCertificateModalProps> = ({
         overallAttendanceRate: attendanceRate,
         overallAssessmentScore: assessmentScore,
         grade,
+        templateKey,
+        certificateTitle: certificateTitle.trim() || undefined,
       });
 
       toast.success("Certificate issued and registered with cryptographic QR code");
@@ -83,6 +92,8 @@ export const IssueCertificateModal: React.FC<IssueCertificateModalProps> = ({
       setEnrollmentId("");
       setSelectedCohort("");
       setSelectedCentre("");
+      setTemplateKey("aef-nbte-tvet");
+      setCertificateTitle("");
     } catch (error: any) {
       toast.error(error?.response?.data?.message || "Failed to issue certificate");
     }
@@ -245,6 +256,45 @@ export const IssueCertificateModal: React.FC<IssueCertificateModalProps> = ({
                   </SelectContent>
                 </Select>
               </div>
+            </div>
+
+            <div className="space-y-1.5">
+              <Label className="text-xs font-medium text-foreground">
+                Certificate Template
+              </Label>
+              <Select
+                value={templateKey}
+                onValueChange={(val) =>
+                  setTemplateKey((val as CertificateTemplateKey) || "aef-nbte-tvet")
+                }
+              >
+                <SelectTrigger className="h-9 text-xs bg-background border-border text-foreground">
+                  <SelectValue placeholder="Select certificate template" />
+                </SelectTrigger>
+                <SelectContent>
+                  {CERTIFICATE_TEMPLATE_OPTIONS.map((opt) => (
+                    <SelectItem key={opt.value} value={opt.value}>
+                      {opt.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="space-y-1.5">
+              <Label
+                htmlFor="cert-title-override"
+                className="text-xs font-medium text-foreground"
+              >
+                Custom Certificate Title (Optional)
+              </Label>
+              <Input
+                id="cert-title-override"
+                placeholder="Leave blank to use template default"
+                value={certificateTitle}
+                onChange={(e) => setCertificateTitle(e.target.value)}
+                className="h-9 text-xs bg-background border-border text-foreground"
+              />
             </div>
           </div>
 

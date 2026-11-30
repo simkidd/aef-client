@@ -1,5 +1,5 @@
 import { api } from '../client';
-import { ApiResponse, Certificate } from '@/interfaces';
+import { ApiResponse, Certificate, CertificateTemplateKey } from '@/interfaces';
 
 export const certificateApi = {
   /** [ADMIN] List all issued certificates across all beneficiaries with optional filters */
@@ -31,6 +31,8 @@ export const certificateApi = {
     overallAttendanceRate: number;
     overallAssessmentScore?: number;
     grade?: string;
+    templateKey?: CertificateTemplateKey;
+    certificateTitle?: string;
   }): Promise<ApiResponse<Certificate>> => {
     const res = await api.post('/certificates/issue', data);
     return res.data;
@@ -42,6 +44,20 @@ export const certificateApi = {
    */
   generatePdf: async (certificateId: string): Promise<{ pdfUrl: string; cached: boolean }> => {
     const res = await api.get(`/certificates/${certificateId}/pdf`);
+    return res.data.data;
+  },
+
+  /** [ADMIN] Fetch rendered HTML preview for a certificate template */
+  previewTemplate: async (
+    templateKey: CertificateTemplateKey,
+    certificateTitle?: string,
+  ): Promise<{ templateKey: CertificateTemplateKey; html: string }> => {
+    const res = await api.get('/certificates/templates/preview', {
+      params: {
+        templateKey,
+        ...(certificateTitle ? { certificateTitle } : {}),
+      },
+    });
     return res.data.data;
   },
 };
