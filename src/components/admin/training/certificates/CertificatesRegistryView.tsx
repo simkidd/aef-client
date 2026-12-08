@@ -1,14 +1,16 @@
 "use client";
 
 import React, { useState, useMemo } from "react";
-import { Eye, Plus, RefreshCw } from "lucide-react";
+import { Eye, Plus, RefreshCw, Award, Mail } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { CertificatesFilters } from "./CertificatesFilters";
 import { CertificatesTable } from "./CertificatesTable";
 import { CertificateDetailsSheet } from "./CertificateDetailsSheet";
 import { IssueCertificateModal } from "./IssueCertificateModal";
 import { TemplatePreviewModal } from "./TemplatePreviewModal";
+import { BulkCertificateEmailView } from "./BulkCertificateEmailView";
 import { useCertificatesQuery } from "@/hooks/queries/useCertificateQueries";
 import { useCentresQuery, useCohortsQuery } from "@/hooks/queries";
 import { useDebounce } from "@/hooks";
@@ -92,10 +94,10 @@ export const CertificatesRegistryView: React.FC = () => {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-foreground font-heading">
-            Certificates & Credentials
+            Certificates
           </h1>
           <p className="text-sm text-muted-foreground mt-1">
-            Manage accredited certifications, verify cryptographic hashes, and issue graduate diplomas.
+            Issue certificates, verify records, or upload Excel to email trainees.
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -131,46 +133,66 @@ export const CertificatesRegistryView: React.FC = () => {
         </div>
       </div>
 
-      {/* Filters Toolbar */}
-      <CertificatesFilters
-        searchQuery={searchQuery}
-        onSearchChange={(val) => {
-          setSearchQuery(val);
-          setPage(1);
-        }}
-        selectedCentre={selectedCentre}
-        onCentreChange={(val) => {
-          setSelectedCentre(val);
-          setPage(1);
-        }}
-        selectedCohort={selectedCohort}
-        onCohortChange={(val) => {
-          setSelectedCohort(val);
-          setPage(1);
-        }}
-        selectedStatus={selectedStatus}
-        onStatusChange={(val) => {
-          setSelectedStatus(val);
-          setPage(1);
-        }}
-        centres={centres}
-        cohorts={cohorts}
-        onReset={handleResetFilters}
-      />
+      {/* Tabs: Issued Registry vs Bulk Email via Excel */}
+      <Tabs defaultValue="registry" className="space-y-6">
+        <TabsList>
+          <TabsTrigger value="registry" className="gap-1.5">
+            <Award className="h-4 w-4" />
+            Issued Registry
+          </TabsTrigger>
+          <TabsTrigger value="bulk-email" className="gap-1.5">
+            <Mail className="h-4 w-4" />
+            Send via Excel
+          </TabsTrigger>
+        </TabsList>
 
-      {/* Certificates Table */}
-      <Card className="border-border bg-card overflow-hidden">
-        <CertificatesTable
-          certificates={displayedCertificates}
-          isLoading={isLoading}
-          onViewCertificate={handleViewCertificate}
-          page={pagination.page}
-          totalPages={pagination.totalPages}
-          total={pagination.total}
-          limit={pagination.limit}
-          onPageChange={setPage}
-        />
-      </Card>
+        <TabsContent value="registry" className="space-y-6 mt-0">
+          {/* Filters Toolbar */}
+          <CertificatesFilters
+            searchQuery={searchQuery}
+            onSearchChange={(val) => {
+              setSearchQuery(val);
+              setPage(1);
+            }}
+            selectedCentre={selectedCentre}
+            onCentreChange={(val) => {
+              setSelectedCentre(val);
+              setPage(1);
+            }}
+            selectedCohort={selectedCohort}
+            onCohortChange={(val) => {
+              setSelectedCohort(val);
+              setPage(1);
+            }}
+            selectedStatus={selectedStatus}
+            onStatusChange={(val) => {
+              setSelectedStatus(val);
+              setPage(1);
+            }}
+            centres={centres}
+            cohorts={cohorts}
+            onReset={handleResetFilters}
+          />
+
+          {/* Certificates Table */}
+          <Card className="border-border bg-card overflow-hidden">
+            <CertificatesTable
+              certificates={displayedCertificates}
+              isLoading={isLoading}
+              onViewCertificate={handleViewCertificate}
+              page={pagination.page}
+              totalPages={pagination.totalPages}
+              total={pagination.total}
+              limit={pagination.limit}
+              onPageChange={setPage}
+            />
+          </Card>
+        </TabsContent>
+
+        <TabsContent value="bulk-email" className="mt-0">
+          <BulkCertificateEmailView />
+        </TabsContent>
+      </Tabs>
 
       {/* Certificate Details Sheet */}
       <CertificateDetailsSheet

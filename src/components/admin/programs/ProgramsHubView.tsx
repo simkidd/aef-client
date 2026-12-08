@@ -62,129 +62,14 @@ export function ProgramsHubView({
 
   return (
     <div className="space-y-6">
-      {/* Unified Master Header */}
-      <div className="flex flex-col gap-4">
-        <div>
-          <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-primary/10 text-primary border border-primary/20 mb-2">
-            <Layers className="h-3.5 w-3.5" />
-            Curriculum & Capacity Engine
-          </div>
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground font-heading">
-            Programs & Curriculum Hub
-          </h1>
-          <p className="text-xs sm:text-sm text-muted-foreground mt-1 max-w-3xl">
-            Design multi-disciplinary empowerment programs, manage technical trade disciplines & certification
-            standards, and configure live training cohorts with centre-specific capacity allocations.
-          </p>
-        </div>
-
-        {/* 3-Pillar Summary Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          {/* Pillar 1: Programs */}
-          <Card
-            onClick={() => handleTabChange("programs")}
-            className={`p-4 cursor-pointer transition-all border ${
-              activeTab === "programs"
-                ? "border-primary/50 bg-primary/5 shadow-sm"
-                : "hover:border-slate-300 dark:hover:border-slate-700 bg-card"
-            }`}
-          >
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2.5">
-                <div
-                  className={`p-2 rounded-lg ${
-                    activeTab === "programs"
-                      ? "bg-primary text-white"
-                      : "bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300"
-                  }`}
-                >
-                  <Briefcase className="h-4 w-4" />
-                </div>
-                <div>
-                  <div className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-                    Vocational Tracks
-                  </div>
-                  <div className="text-sm font-bold text-foreground">
-                    Training Programs
-                  </div>
-                </div>
-              </div>
-              <span className="text-xl font-bold font-mono text-foreground">
-                {programs.length}
-              </span>
-            </div>
-          </Card>
-
-          {/* Pillar 2: Skills & Trades */}
-          <Card
-            onClick={() => handleTabChange("skills")}
-            className={`p-4 cursor-pointer transition-all border ${
-              activeTab === "skills"
-                ? "border-amber-500/50 bg-amber-500/5 shadow-sm"
-                : "hover:border-slate-300 dark:hover:border-slate-700 bg-card"
-            }`}
-          >
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2.5">
-                <div
-                  className={`p-2 rounded-lg ${
-                    activeTab === "skills"
-                      ? "bg-amber-500 text-white"
-                      : "bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300"
-                  }`}
-                >
-                  <Sparkles className="h-4 w-4" />
-                </div>
-                <div>
-                  <div className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-                    Disciplines
-                  </div>
-                  <div className="text-sm font-bold text-foreground">
-                    Skills & Trades
-                  </div>
-                </div>
-              </div>
-              <span className="text-xl font-bold font-mono text-foreground">
-                {skills.length}
-              </span>
-            </div>
-          </Card>
-
-          {/* Pillar 3: Cohorts */}
-          <Card
-            onClick={() => handleTabChange("cohorts")}
-            className={`p-4 cursor-pointer transition-all border ${
-              activeTab === "cohorts"
-                ? "border-emerald-500/50 bg-emerald-500/5 shadow-sm"
-                : "hover:border-slate-300 dark:hover:border-slate-700 bg-card"
-            }`}
-          >
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2.5">
-                <div
-                  className={`p-2 rounded-lg ${
-                    activeTab === "cohorts"
-                      ? "bg-emerald-600 text-white"
-                      : "bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300"
-                  }`}
-                >
-                  <GraduationCap className="h-4 w-4" />
-                </div>
-                <div>
-                  <div className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-                    Live Batches
-                  </div>
-                  <div className="text-sm font-bold text-foreground">
-                    Training Cohorts
-                  </div>
-                </div>
-              </div>
-              <span className="text-xl font-bold font-mono text-foreground">
-                {cohorts.length}
-              </span>
-            </div>
-          </Card>
-        </div>
+      {/* Clean Header */}
+      <div>
+        <h1 className="text-2xl font-bold tracking-tight text-foreground font-heading">
+          Courses &amp; Cohorts
+        </h1>
+        <p className="text-sm text-muted-foreground mt-1">
+          Manage training programs, skill tracks, and active cohorts.
+        </p>
       </div>
 
       {/* Tabs Switcher and Content */}
@@ -200,7 +85,7 @@ export function ProgramsHubView({
               className="gap-2 text-xs font-semibold px-3"
             >
               <Briefcase className="h-4 w-4" />
-              <span>Programs & Initiatives</span>
+              <span>Programs</span>
               <span className="ml-1 px-1.5 py-0.2 rounded-full text-[10px] font-mono bg-background text-foreground/80 border">
                 {programs.length}
               </span>

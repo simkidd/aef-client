@@ -35,8 +35,60 @@ export interface NavGroup {
 
 export const ADMIN_NAV_GROUPS: NavGroup[] = [
   {
-    group: "Overview",
-    items: [{ label: "Dashboard", href: "/admin", icon: LayoutDashboard }],
+    group: "Core",
+    items: [
+      {
+        label: "Dashboard",
+        href: "/admin",
+        icon: LayoutDashboard,
+        description: "Overview & quick actions",
+      },
+      {
+        label: "Trainees & Applications",
+        href: "/admin/beneficiaries",
+        icon: Users,
+        permission: ["applicants:view", "enrollment:manage", "beneficiaries:view"],
+        description: "Review applications, enroll & manage trainees",
+      },
+      {
+        label: "Courses & Cohorts",
+        href: "/admin/programs",
+        icon: Briefcase,
+        permission: ["programs:view", "skills:manage", "cohorts:view"],
+        description: "Programs, skill tracks & training cohorts",
+      },
+    ],
+  },
+  {
+    group: "Training & Certificates",
+    items: [
+      {
+        label: "Class Schedule",
+        href: "/admin/training/timetable",
+        icon: Clock,
+        description: "Weekly timetable & room allocations",
+      },
+      {
+        label: "Attendance",
+        href: "/admin/training/attendance",
+        icon: UserCheck,
+        permission: ["attendance:view", "biometrics:view"],
+        description: "Daily attendance & biometric logs",
+      },
+      {
+        label: "Assessments",
+        href: "/admin/training/assessments",
+        icon: ClipboardCheck,
+        permission: ["assessments:manage", "results:enter"],
+        description: "Exams, practical scores & grading",
+      },
+      {
+        label: "Certificates",
+        href: "/admin/training/certificates",
+        icon: Award,
+        description: "Issued certificates & bulk Excel email",
+      },
+    ],
   },
   {
     group: "Organisation",
@@ -46,109 +98,66 @@ export const ADMIN_NAV_GROUPS: NavGroup[] = [
         href: "/admin/organization/staff",
         icon: Users,
         permission: "staff:view",
+        description: "Instructors, coordinators & staff directory",
       },
       {
         label: "Training Centres",
         href: "/admin/organization/centres",
         icon: MapPin,
         permission: "centres:view",
+        description: "Physical hubs, workshops & rooms",
       },
       {
         label: "Partners & Sponsors",
         href: "/admin/organization/partners",
         icon: Handshake,
         permission: "partners:view",
+        description: "Funding & implementation partners",
+      },
+      {
+        label: "Photo Gallery",
+        href: "/admin/gallery",
+        icon: Camera,
+        description: "Public media & training highlights",
       },
     ],
   },
   {
-    group: "Programs",
-    items: [
-      {
-        label: "Programs & Curriculum",
-        href: "/admin/programs",
-        icon: Briefcase,
-        permission: ["programs:view", "skills:manage", "cohorts:view"],
-        description: "Programs, Skills & Training Cohorts",
-      },
-    ],
-  },
-  {
-    group: "Beneficiaries",
-    items: [
-      {
-        label: "Beneficiary Pipeline",
-        href: "/admin/beneficiaries",
-        icon: Users,
-        permission: ["applicants:view", "enrollment:manage", "beneficiaries:view"],
-        description: "Applications, Enrollment Desk & Active Trainees",
-      },
-    ],
-  },
-  {
-    group: "Operations",
-    items: [
-      {
-        label: "Class Schedule",
-        href: "/admin/training/timetable",
-        icon: Clock,
-      },
-      {
-        label: "Attendance & Biometrics",
-        href: "/admin/training/attendance",
-        icon: UserCheck,
-        permission: ["attendance:view", "biometrics:view"],
-      },
-      {
-        label: "Assessments & Grading",
-        href: "/admin/training/assessments",
-        icon: ClipboardCheck,
-        permission: ["assessments:manage", "results:enter"],
-      },
-      {
-        label: "Certificates",
-        href: "/admin/training/certificates",
-        icon: Award,
-      },
-    ],
-  },
-  {
-    group: "Administration",
+    group: "System",
     items: [
       {
         label: "Reports & Analytics",
         href: "/admin/reports",
         icon: BarChart3,
         permission: "reports:view",
-      },
-      {
-        label: "User Accounts",
-        href: "/admin/settings/users",
-        icon: Users,
-        permission: "users:manage",
-      },
-      {
-        label: "Roles & Permissions",
-        href: "/admin/settings/roles",
-        icon: ShieldCheck,
-        permission: "users:manage",
-      },
-      {
-        label: "Photo Gallery",
-        href: "/admin/gallery",
-        icon: Camera,
+        description: "Impact metrics & downloadable reports",
       },
       {
         label: "Legacy Import",
         href: "/admin/import",
         icon: Upload,
         permission: "beneficiaries:manage",
-        description: "Bulk import trainees from previous cohorts via CSV/Excel",
+        description: "Bulk import historical cohort records",
+      },
+      {
+        label: "User Accounts",
+        href: "/admin/settings/users",
+        icon: Users,
+        permission: "users:manage",
+        description: "Manage admin & staff logins",
+      },
+      {
+        label: "Roles & Permissions",
+        href: "/admin/settings/roles",
+        icon: ShieldCheck,
+        permission: "users:manage",
+        description: "Configure access control policies",
       },
       {
         label: "System Settings",
         href: "/admin/settings",
         icon: Settings,
+        description: "Organization profile & attendance rules",
       },
     ],
   },

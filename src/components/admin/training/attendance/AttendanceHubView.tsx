@@ -50,19 +50,14 @@ export function AttendanceHubView({
 
   return (
     <div className="space-y-6">
-      {/* Unified Master Header */}
+      {/* Clean Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-primary/10 text-primary border border-primary/20 mb-2">
-            <Clock className="h-3.5 w-3.5" />
-            Operations & Telemetry
-          </div>
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground font-heading">
-            Attendance & Biometrics Hub
+          <h1 className="text-2xl font-bold tracking-tight text-foreground font-heading">
+            Attendance &amp; Biometrics
           </h1>
-          <p className="text-xs sm:text-sm text-muted-foreground mt-1 max-w-2xl">
-            Track daily training attendance rolls, review automated grace period deductions,
-            manage manual corrections with immutable audit preservation, and monitor turnstile hardware telemetry.
+          <p className="text-sm text-muted-foreground mt-1">
+            View daily class attendance, make corrections, and check scanner activity.
           </p>
         </div>
 
@@ -73,7 +68,7 @@ export function AttendanceHubView({
               className="text-xs h-9 gap-1.5 font-semibold bg-primary text-primary-foreground shadow-xs"
             >
               <Fingerprint className="h-4 w-4" />
-              <span>Launch Kiosk Terminal</span>
+              <span>Open Attendance Terminal</span>
             </Button>
           </Link>
         </div>

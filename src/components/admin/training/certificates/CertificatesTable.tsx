@@ -27,8 +27,10 @@ import {
   Copy,
   Loader2,
   QrCode,
+  Mail,
 } from "lucide-react";
 import { Certificate } from "@/interfaces/certificate.interface";
+import { certificateApi } from "@/lib/api/certificate.api";
 import { format } from "date-fns";
 import { toast } from "sonner";
 import Link from "next/link";
@@ -58,6 +60,19 @@ export const CertificatesTable: React.FC<CertificatesTableProps> = ({
   const handleCopyCode = (code: string) => {
     navigator.clipboard.writeText(code);
     toast.success("Verification code copied to clipboard");
+  };
+
+  const handleSendEmail = async (certId: string) => {
+    const toastId = toast.loading("Generating PDF and sending certificate email...");
+    try {
+      const res = await certificateApi.sendIssuedEmail(certId);
+      toast.success(`Certificate emailed to ${res.email}`, { id: toastId });
+    } catch (err: any) {
+      toast.error(
+        err?.response?.data?.message || err?.message || "Failed to send certificate email",
+        { id: toastId },
+      );
+    }
   };
 
   return (
@@ -248,6 +263,13 @@ export const CertificatesTable: React.FC<CertificatesTableProps> = ({
                       >
                         <Eye className="h-3.5 w-3.5 mr-2" />
                         View Certificate Details
+                      </DropdownMenuItem>
+                      <DropdownMenuItem
+                        onClick={() => handleSendEmail(cert._id)}
+                        className="text-xs cursor-pointer focus:bg-muted"
+                      >
+                        <Mail className="h-3.5 w-3.5 mr-2" />
+                        Send via Email
                       </DropdownMenuItem>
                       <DropdownMenuItem
                         onClick={() =>

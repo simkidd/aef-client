@@ -13,11 +13,10 @@ export function AdminSettingsView() {
       {/* Page Header */}
       <div>
         <h1 className="text-2xl font-bold tracking-tight text-foreground font-heading">
-          System & Organization Settings
+          System Settings
         </h1>
-        <p className="text-xs text-muted-foreground mt-1">
-          Configure foundation legal profile, contact information, operational
-          rules, biometric attendance criteria, and view immutable audit trails.
+        <p className="text-sm text-muted-foreground mt-1">
+          Update organization details, attendance rules, and review the activity log.
         </p>
       </div>
 
@@ -36,14 +35,14 @@ export function AdminSettingsView() {
             className="gap-2 text-xs font-semibold"
           >
             <Clock className="h-4 w-4" />
-            <span>Attendance & Biometric Rules</span>
+            <span>Attendance Rules</span>
           </TabsTrigger>
           <TabsTrigger
             value="audit-trail"
             className="gap-2 text-xs font-semibold"
           >
             <History className="h-4 w-4" />
-            <span>Audit Trail</span>
+            <span>Activity Log</span>
           </TabsTrigger>
         </TabsList>
 
