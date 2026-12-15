@@ -30,6 +30,7 @@ import {
   ShieldAlert,
   KeyRound,
   Fingerprint,
+  Camera,
 } from "lucide-react";
 import {
   Card,
@@ -62,6 +63,7 @@ import {
   useUpdateProfileMutation,
   useChangePasswordMutation,
 } from "@/hooks";
+import { authApi } from "@/lib/api/auth.api";
 
 // --- Form Validation Schemas ---
 
@@ -152,6 +154,32 @@ export function PortalProfileView() {
 
   const [activeTab, setActiveTab] = useState("personal");
   const [copiedCode, setCopiedCode] = useState(false);
+  const [isUploadingPassport, setIsUploadingPassport] = useState(false);
+  const passportInputRef = React.useRef<HTMLInputElement>(null);
+
+  const handlePassportUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setIsUploadingPassport(true);
+    try {
+      await authApi.uploadPassport(file);
+      toast.add({
+        title: "Passport Uploaded",
+        description: "Your passport photograph has been saved to your profile.",
+        type: "success",
+      });
+      refetch();
+    } catch (err: any) {
+      toast.add({
+        title: "Upload Failed",
+        description: err?.response?.data?.message || err?.message || "Could not upload passport photograph.",
+        type: "error",
+      });
+    } finally {
+      setIsUploadingPassport(false);
+      if (passportInputRef.current) passportInputRef.current.value = "";
+    }
+  };
 
   const [showCurrentPassword, setShowCurrentPassword] = useState(false);
   const [showNewPassword, setShowNewPassword] = useState(false);
@@ -380,9 +408,39 @@ export function PortalProfileView() {
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 relative z-10">
           {/* Identity Snapshot */}
           <div className="flex items-start sm:items-center gap-4">
-            <div className="h-16 w-16 sm:h-20 sm:w-20 rounded-2xl bg-gradient-to-tr from-emerald-600 to-teal-400 text-white flex items-center justify-center font-bold text-2xl sm:text-3xl shadow-md shrink-0 ring-4 ring-background">
-              {firstName?.[0]}
-              {lastName?.[0]}
+            <div className="relative shrink-0">
+              {profile?.profilePhotoUrl ? (
+                <img
+                  src={profile.profilePhotoUrl}
+                  alt={`${firstName} ${lastName} passport`}
+                  className="h-20 w-16 sm:h-24 sm:w-20 rounded-xl object-cover shadow-md ring-4 ring-background"
+                />
+              ) : (
+                <div className="h-20 w-16 sm:h-24 sm:w-20 rounded-xl bg-gradient-to-tr from-emerald-600 to-teal-400 text-white flex items-center justify-center font-bold text-2xl sm:text-3xl shadow-md ring-4 ring-background">
+                  {firstName?.[0]}
+                  {lastName?.[0]}
+                </div>
+              )}
+              <button
+                type="button"
+                disabled={isUploadingPassport}
+                onClick={() => passportInputRef.current?.click()}
+                title="Upload passport photograph"
+                className="absolute -bottom-1.5 -right-1.5 h-7 w-7 rounded-full bg-primary text-primary-foreground shadow-md flex items-center justify-center hover:bg-primary/90 transition-colors disabled:opacity-60"
+              >
+                {isUploadingPassport ? (
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                ) : (
+                  <Camera className="h-3.5 w-3.5" />
+                )}
+              </button>
+              <input
+                ref={passportInputRef}
+                type="file"
+                accept="image/*"
+                onChange={handlePassportUpload}
+                className="hidden"
+              />
             </div>
 
             <div className="space-y-1.5">

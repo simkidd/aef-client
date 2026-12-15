@@ -40,6 +40,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { MetricCard } from "@/components/common/MetricCard";
+import { TemplateThumbnailGrid } from "./TemplateThumbnailGrid";
 import {
   certificateApi,
   ParsedTraineeRow,
@@ -393,21 +394,14 @@ export const BulkCertificateEmailView: React.FC = () => {
               </CardDescription>
             </CardHeader>
             <CardContent className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <div className="space-y-1.5">
-                <Label className="text-xs">Certificate Template</Label>
-                <Select
-                  value={templateKey}
-                  onValueChange={(v) => setTemplateKey(v as CertificateTemplateKey)}
-                >
-                  <SelectTrigger>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="aef-nbte-tvet">NBTE-TVET Accredited</SelectItem>
-                    <SelectItem value="aef-standard">AEF Standard Competency</SelectItem>
-                    <SelectItem value="aef-participation">AEF Participation</SelectItem>
-                  </SelectContent>
-                </Select>
+              <div className="space-y-2 md:col-span-3">
+                <Label className="text-xs">Choose Certificate Template</Label>
+                <TemplateThumbnailGrid
+                  selectedKey={templateKey}
+                  onSelect={setTemplateKey}
+                  certificateTitle={certificateTitle.trim() || undefined}
+                  compact
+                />
               </div>
               <div className="space-y-1.5">
                 <Label className="text-xs">Certificate Title (Optional)</Label>
@@ -423,6 +417,14 @@ export const BulkCertificateEmailView: React.FC = () => {
                   placeholder="Used if row has no skill area"
                   value={defaultSkillArea}
                   onChange={(e) => setDefaultSkillArea(e.target.value)}
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label className="text-xs">Email Subject (Optional)</Label>
+                <Input
+                  placeholder="Default: Your Certificate - Adele Foundation"
+                  value={emailSubject}
+                  onChange={(e) => setEmailSubject(e.target.value)}
                 />
               </div>
 
@@ -461,14 +463,6 @@ export const BulkCertificateEmailView: React.FC = () => {
                 <Input
                   value={signatoryTitle}
                   onChange={(e) => setSignatoryTitle(e.target.value)}
-                />
-              </div>
-              <div className="space-y-1.5">
-                <Label className="text-xs">Email Subject (Optional)</Label>
-                <Input
-                  placeholder="Default: Your Certificate - Adele Foundation"
-                  value={emailSubject}
-                  onChange={(e) => setEmailSubject(e.target.value)}
                 />
               </div>
 

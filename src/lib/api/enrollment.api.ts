@@ -87,4 +87,17 @@ export const enrollmentApi = {
     const res = await api.post(`/enrollments/${id}/withdraw`, payload);
     return res.data;
   },
+
+  /** [ADMIN] Upload passport photograph onto a trainee's BeneficiaryProfile */
+  uploadTraineePassport: async (
+    beneficiaryId: string,
+    file: File
+  ): Promise<ApiResponse<{ profilePhotoUrl: string; profile: any }>> => {
+    const form = new FormData();
+    form.append('image', file);
+    const res = await api.post(`/enrollments/beneficiaries/${beneficiaryId}/passport`, form, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    });
+    return res.data;
+  },
 };

@@ -29,9 +29,14 @@ import {
   UserX,
   CheckCircle2,
   Clock,
+  Camera,
+  Loader2,
 } from "lucide-react";
 import { Enrollment } from "@/interfaces";
 import { formatDate } from "@/lib/utils";
+import { enrollmentApi } from "@/lib/api/enrollment.api";
+import { toast } from "sonner";
+import { useQueryClient } from "@tanstack/react-query";
 
 interface TraineeDetailsSheetProps {
   isOpen: boolean;
@@ -46,10 +51,37 @@ export function TraineeDetailsSheet({
   trainee,
   onOpenDrop,
 }: TraineeDetailsSheetProps) {
+  const queryClient = useQueryClient();
+  const passportInputRef = React.useRef<HTMLInputElement>(null);
+  const [isUploadingPassport, setIsUploadingPassport] = React.useState(false);
+  const [uploadedPhotoUrl, setUploadedPhotoUrl] = React.useState<string | null>(null);
+
+  React.useEffect(() => {
+    setUploadedPhotoUrl(null);
+  }, [trainee?._id]);
+
   if (!trainee) return null;
 
   const beneficiary = trainee.beneficiaryId || {};
+  const photoUrl = uploadedPhotoUrl || beneficiary.profilePhotoUrl;
   const attendanceRate = trainee.overallAttendanceRate ?? 94.2;
+
+  const handlePassportUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file || !beneficiary._id) return;
+    setIsUploadingPassport(true);
+    try {
+      const res = await enrollmentApi.uploadTraineePassport(beneficiary._id, file);
+      setUploadedPhotoUrl(res.data?.profilePhotoUrl || null);
+      queryClient.invalidateQueries({ queryKey: ["enrollments"] });
+      toast.success("Passport photograph updated for trainee");
+    } catch (err: any) {
+      toast.error(err?.response?.data?.message || err?.message || "Failed to upload passport photo");
+    } finally {
+      setIsUploadingPassport(false);
+      if (passportInputRef.current) passportInputRef.current.value = "";
+    }
+  };
 
   return (
     <Sheet
@@ -75,13 +107,53 @@ export function TraineeDetailsSheet({
                 </span>
                 <StatusBadge status={trainee.status} size="sm" />
               </div>
-              <SheetTitle className="text-xl font-bold font-heading text-foreground pt-1">
-                {beneficiary.firstName} {beneficiary.lastName}
-              </SheetTitle>
-              <SheetDescription className="text-xs text-muted-foreground">
-                Enrolled on{" "}
-                {formatDate(trainee.enrolledAt || trainee.createdAt)}
-              </SheetDescription>
+              <div className="flex items-center gap-4 pt-2">
+                {photoUrl ? (
+                  <img
+                    src={photoUrl}
+                    alt={`${beneficiary.firstName || "Trainee"} passport`}
+                    className="h-20 w-16 rounded-lg object-cover border border-border shrink-0"
+                  />
+                ) : (
+                  <div className="h-20 w-16 rounded-lg border border-dashed border-border bg-muted flex items-center justify-center text-sm font-bold text-muted-foreground shrink-0">
+                    {beneficiary.firstName?.[0]}
+                    {beneficiary.lastName?.[0]}
+                  </div>
+                )}
+                <div className="min-w-0 flex-1">
+                  <SheetTitle className="text-xl font-bold font-heading text-foreground">
+                    {beneficiary.firstName} {beneficiary.lastName}
+                  </SheetTitle>
+                  <SheetDescription className="text-xs text-muted-foreground">
+                    Enrolled on{" "}
+                    {formatDate(trainee.enrolledAt || trainee.createdAt)}
+                  </SheetDescription>
+                  <div className="mt-2">
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      disabled={isUploadingPassport}
+                      onClick={() => passportInputRef.current?.click()}
+                      className="h-7 text-xs gap-1.5"
+                    >
+                      {isUploadingPassport ? (
+                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                      ) : (
+                        <Camera className="h-3.5 w-3.5" />
+                      )}
+                      {photoUrl ? "Change Passport" : "Upload Passport"}
+                    </Button>
+                    <input
+                      ref={passportInputRef}
+                      type="file"
+                      accept="image/*"
+                      onChange={handlePassportUpload}
+                      className="hidden"
+                    />
+                  </div>
+                </div>
+              </div>
             </SheetHeader>
 
             {/* Attendance & Biometric Status Cards */}

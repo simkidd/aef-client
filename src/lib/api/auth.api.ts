@@ -70,4 +70,14 @@ export const authApi = {
     const res = await api.put('/auth/change-password', data);
     return res.data;
   },
+
+  /** [PORTAL] Upload passport photograph for authenticated trainee */
+  uploadPassport: async (file: File): Promise<ApiResponse<{ profilePhotoUrl: string; beneficiaryProfile: any }>> => {
+    const form = new FormData();
+    form.append('image', file);
+    const res = await api.post('/auth/profile/passport', form, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    });
+    return res.data;
+  },
 };

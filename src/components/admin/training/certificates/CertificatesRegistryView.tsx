@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useMemo } from "react";
-import { Eye, Plus, RefreshCw, Award, Mail } from "lucide-react";
+import { Eye, Plus, RefreshCw, Award, Mail, LayoutGrid } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -11,10 +11,11 @@ import { CertificateDetailsSheet } from "./CertificateDetailsSheet";
 import { IssueCertificateModal } from "./IssueCertificateModal";
 import { TemplatePreviewModal } from "./TemplatePreviewModal";
 import { BulkCertificateEmailView } from "./BulkCertificateEmailView";
+import { TemplateThumbnailGrid } from "./TemplateThumbnailGrid";
 import { useCertificatesQuery } from "@/hooks/queries/useCertificateQueries";
 import { useCentresQuery, useCohortsQuery } from "@/hooks/queries";
 import { useDebounce } from "@/hooks";
-import { Certificate } from "@/interfaces/certificate.interface";
+import { Certificate, CertificateTemplateKey } from "@/interfaces/certificate.interface";
 
 const ITEMS_PER_PAGE = 10;
 
@@ -30,6 +31,8 @@ export const CertificatesRegistryView: React.FC = () => {
   const [isDetailsOpen, setIsDetailsOpen] = useState(false);
   const [isIssueModalOpen, setIsIssueModalOpen] = useState(false);
   const [isTemplatePreviewOpen, setIsTemplatePreviewOpen] = useState(false);
+  const [previewTemplateKey, setPreviewTemplateKey] =
+    useState<CertificateTemplateKey>("aef-nbte-tvet");
 
   const {
     data: certificatesData,
@@ -133,7 +136,7 @@ export const CertificatesRegistryView: React.FC = () => {
         </div>
       </div>
 
-      {/* Tabs: Issued Registry vs Bulk Email via Excel */}
+      {/* Tabs: Issued Registry vs Bulk Email via Excel vs Templates */}
       <Tabs defaultValue="registry" className="space-y-6">
         <TabsList>
           <TabsTrigger value="registry" className="gap-1.5">
@@ -143,6 +146,10 @@ export const CertificatesRegistryView: React.FC = () => {
           <TabsTrigger value="bulk-email" className="gap-1.5">
             <Mail className="h-4 w-4" />
             Send via Excel
+          </TabsTrigger>
+          <TabsTrigger value="templates" className="gap-1.5">
+            <LayoutGrid className="h-4 w-4" />
+            Templates
           </TabsTrigger>
         </TabsList>
 
@@ -192,6 +199,15 @@ export const CertificatesRegistryView: React.FC = () => {
         <TabsContent value="bulk-email" className="mt-0">
           <BulkCertificateEmailView />
         </TabsContent>
+
+        <TabsContent value="templates" className="mt-0">
+          <TemplateThumbnailGrid
+            onPreview={(key) => {
+              setPreviewTemplateKey(key);
+              setIsTemplatePreviewOpen(true);
+            }}
+          />
+        </TabsContent>
       </Tabs>
 
       {/* Certificate Details Sheet */}
@@ -214,6 +230,7 @@ export const CertificatesRegistryView: React.FC = () => {
       <TemplatePreviewModal
         isOpen={isTemplatePreviewOpen}
         onOpenChange={setIsTemplatePreviewOpen}
+        initialTemplateKey={previewTemplateKey}
       />
     </div>
   );
