@@ -860,10 +860,10 @@ export const PastTraineesPortalView: React.FC = () => {
         </Card>
       )}
 
-      {/* Existing Past Trainee Accounts Table */}
-      <Card className="border-border">
-        <CardHeader className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
+      {/* Existing Trainee Accounts Table */}
+      <Card className="border-border overflow-hidden">
+        <CardHeader className="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-4">
+          <div className="space-y-1 min-w-0">
             <CardTitle className="text-base">
               Trainee Certificate Accounts ({records.length})
             </CardTitle>
@@ -872,45 +872,50 @@ export const PastTraineesPortalView: React.FC = () => {
               Resending generates a fresh password and emails it to them.
             </CardDescription>
           </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="relative">
-              <Search className="h-4 w-4 text-muted-foreground absolute left-2.5 top-1/2 -translate-y-1/2" />
+          <div className="flex flex-col sm:flex-row sm:items-center gap-2 shrink-0">
+            <div className="relative w-full sm:w-56">
+              <Search className="h-4 w-4 text-muted-foreground absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
               <Input
                 placeholder="Search name, email, skill..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="pl-8 w-56 h-9"
+                className="pl-8 w-full h-9"
               />
             </div>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => fetchRecords(searchQuery)}
-              disabled={isLoadingList}
-            >
-              <RefreshCw
-                className={`h-4 w-4 mr-1.5 ${isLoadingList ? "animate-spin" : ""}`}
-              />
-              Refresh
-            </Button>
-            <Button
-              size="sm"
-              disabled={selectedIds.size === 0 || isSendingBulk}
-              onClick={() =>
-                handleSendSelectedCredentials(Array.from(selectedIds))
-              }
-            >
-              {isSendingBulk ? (
-                <Loader2 className="h-4 w-4 mr-1.5 animate-spin" />
-              ) : (
-                <Mail className="h-4 w-4 mr-1.5" />
-              )}
-              Send Credentials ({selectedIds.size})
-            </Button>
+            <div className="flex items-center gap-2 shrink-0">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => fetchRecords(searchQuery)}
+                disabled={isLoadingList}
+                className="flex-1 sm:flex-none"
+              >
+                <RefreshCw
+                  className={`h-4 w-4 mr-1.5 ${isLoadingList ? "animate-spin" : ""}`}
+                />
+                Refresh
+              </Button>
+              <Button
+                size="sm"
+                disabled={selectedIds.size === 0 || isSendingBulk}
+                onClick={() =>
+                  handleSendSelectedCredentials(Array.from(selectedIds))
+                }
+                className="flex-1 sm:flex-none"
+              >
+                {isSendingBulk ? (
+                  <Loader2 className="h-4 w-4 mr-1.5 animate-spin" />
+                ) : (
+                  <Mail className="h-4 w-4 mr-1.5" />
+                )}
+                Send Credentials ({selectedIds.size})
+              </Button>
+            </div>
           </div>
         </CardHeader>
         <CardContent className="p-0">
-          <Table>
+          <div className="w-full overflow-x-auto">
+            <Table>
             <TableHeader>
               <TableRow>
                 <TableHead className="w-10">
@@ -1025,6 +1030,7 @@ export const PastTraineesPortalView: React.FC = () => {
               )}
             </TableBody>
           </Table>
+          </div>
         </CardContent>
       </Card>
 

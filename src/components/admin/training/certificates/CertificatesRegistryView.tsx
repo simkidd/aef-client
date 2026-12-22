@@ -95,8 +95,8 @@ export const CertificatesRegistryView: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
+      <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div className="min-w-0">
           <h1 className="text-2xl font-bold tracking-tight text-foreground font-heading">
             Certificates
           </h1>
@@ -104,14 +104,14 @@ export const CertificatesRegistryView: React.FC = () => {
             Issue certificates, verify records, or upload Excel to email trainees.
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Button
             variant="outline"
             size="sm"
             onClick={() => setIsTemplatePreviewOpen(true)}
             className="border-border text-foreground hover:bg-muted"
           >
-            <Eye className="h-4 w-4 mr-2" />
+            <Eye className="h-4 w-4 mr-2 shrink-0" />
             Preview Templates
           </Button>
           <Button
@@ -122,7 +122,7 @@ export const CertificatesRegistryView: React.FC = () => {
             className="border-border text-foreground hover:bg-muted"
           >
             <RefreshCw
-              className={`h-4 w-4 mr-2 ${isFetching ? "animate-spin" : ""}`}
+              className={`h-4 w-4 mr-2 shrink-0 ${isFetching ? "animate-spin" : ""}`}
             />
             Refresh
           </Button>
@@ -131,32 +131,34 @@ export const CertificatesRegistryView: React.FC = () => {
             onClick={() => setIsIssueModalOpen(true)}
             className="bg-primary text-primary-foreground"
           >
-            <Plus className="h-4 w-4 mr-2" />
+            <Plus className="h-4 w-4 mr-2 shrink-0" />
             Issue Certificate
           </Button>
         </div>
       </div>
 
-      {/* Tabs: Issued Registry vs Bulk Email via Excel vs Templates */}
+      {/* Tabs: Issued Registry vs Bulk Email via Excel vs Certificate Portal vs Templates */}
       <Tabs defaultValue="registry" className="space-y-6">
-        <TabsList>
-          <TabsTrigger value="registry" className="gap-1.5">
-            <Award className="h-4 w-4" />
-            Issued Registry
-          </TabsTrigger>
-          <TabsTrigger value="bulk-email" className="gap-1.5">
-            <Mail className="h-4 w-4" />
-            Send via Excel
-          </TabsTrigger>
-          <TabsTrigger value="past-trainees" className="gap-1.5">
-            <KeyRound className="h-4 w-4" />
-            Certificate Portal
-          </TabsTrigger>
-          <TabsTrigger value="templates" className="gap-1.5">
-            <LayoutGrid className="h-4 w-4" />
-            Templates
-          </TabsTrigger>
-        </TabsList>
+        <div className="w-full overflow-x-auto pb-1">
+          <TabsList className="w-max sm:w-fit">
+            <TabsTrigger value="registry" className="gap-1.5 shrink-0">
+              <Award className="h-4 w-4" />
+              Issued Registry
+            </TabsTrigger>
+            <TabsTrigger value="bulk-email" className="gap-1.5 shrink-0">
+              <Mail className="h-4 w-4" />
+              Send via Excel
+            </TabsTrigger>
+            <TabsTrigger value="past-trainees" className="gap-1.5 shrink-0">
+              <KeyRound className="h-4 w-4" />
+              Certificate Portal
+            </TabsTrigger>
+            <TabsTrigger value="templates" className="gap-1.5 shrink-0">
+              <LayoutGrid className="h-4 w-4" />
+              Templates
+            </TabsTrigger>
+          </TabsList>
+        </div>
 
         <TabsContent value="registry" className="space-y-6 mt-0">
           {/* Filters Toolbar */}
