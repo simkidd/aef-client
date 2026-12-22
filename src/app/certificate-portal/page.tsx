@@ -157,7 +157,7 @@ export default function CertificatePortalPage() {
       {/* Main Content */}
       <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 space-y-6">
         {/* Certificate Summary Banner */}
-        <Card className="overflow-hidden border-emerald-500/20 shadow-md">
+        <Card className="overflow-hidden border-emerald-500/20 shadow-md py-0">
           <div className="bg-gradient-to-r from-emerald-900 via-emerald-800 to-slate-900 p-6 text-white flex flex-col md:flex-row md:items-center md:justify-between gap-4">
             <div className="space-y-1.5">
               <div className="flex items-center gap-2">
@@ -178,7 +178,7 @@ export default function CertificatePortalPage() {
             </div>
 
             <div className="flex flex-wrap items-center gap-2.5">
-              <Button
+              {/* <Button
                 size="lg"
                 onClick={handleDownloadPdf}
                 disabled={isDownloading}
@@ -195,7 +195,7 @@ export default function CertificatePortalPage() {
                     Download Certificate (PDF)
                   </>
                 )}
-              </Button>
+              </Button> */}
               <Button
                 variant="outline"
                 size="lg"
@@ -203,7 +203,7 @@ export default function CertificatePortalPage() {
                   window.open(
                     `/verify/${trainee.verificationCode}`,
                     "_blank",
-                    "noopener,noreferrer"
+                    "noopener,noreferrer",
                   )
                 }
                 className="border-white/30 text-white bg-white/10 hover:bg-white/20 hover:text-white"
