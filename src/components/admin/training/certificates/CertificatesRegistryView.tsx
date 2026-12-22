@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useMemo } from "react";
-import { Eye, Plus, RefreshCw, Award, Mail, LayoutGrid } from "lucide-react";
+import { Eye, Plus, RefreshCw, Award, Mail, LayoutGrid, KeyRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -11,6 +11,7 @@ import { CertificateDetailsSheet } from "./CertificateDetailsSheet";
 import { IssueCertificateModal } from "./IssueCertificateModal";
 import { TemplatePreviewModal } from "./TemplatePreviewModal";
 import { BulkCertificateEmailView } from "./BulkCertificateEmailView";
+import { PastTraineesPortalView } from "./PastTraineesPortalView";
 import { TemplateThumbnailGrid } from "./TemplateThumbnailGrid";
 import { useCertificatesQuery } from "@/hooks/queries/useCertificateQueries";
 import { useCentresQuery, useCohortsQuery } from "@/hooks/queries";
@@ -147,6 +148,10 @@ export const CertificatesRegistryView: React.FC = () => {
             <Mail className="h-4 w-4" />
             Send via Excel
           </TabsTrigger>
+          <TabsTrigger value="past-trainees" className="gap-1.5">
+            <KeyRound className="h-4 w-4" />
+            Certificate Portal
+          </TabsTrigger>
           <TabsTrigger value="templates" className="gap-1.5">
             <LayoutGrid className="h-4 w-4" />
             Templates
@@ -198,6 +203,10 @@ export const CertificatesRegistryView: React.FC = () => {
 
         <TabsContent value="bulk-email" className="mt-0">
           <BulkCertificateEmailView />
+        </TabsContent>
+
+        <TabsContent value="past-trainees" className="mt-0">
+          <PastTraineesPortalView />
         </TabsContent>
 
         <TabsContent value="templates" className="mt-0">
