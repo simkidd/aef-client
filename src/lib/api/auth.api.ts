@@ -17,6 +17,18 @@ export const authApi = {
     return res.data;
   },
 
+  /** [ADMIN] Authenticate staff / admin accounts only */
+  adminLogin: async (payload: LoginPayload): Promise<ApiResponse<LoginResponseData>> => {
+    const res = await api.post('/auth/admin/login', payload);
+    return res.data;
+  },
+
+  /** [PORTAL] Authenticate beneficiary / trainee accounts only */
+  portalLogin: async (payload: LoginPayload): Promise<ApiResponse<LoginResponseData>> => {
+    const res = await api.post('/auth/portal/login', payload);
+    return res.data;
+  },
+
   /** [PORTAL] Self-register a new beneficiary account */
   register: async (payload: RegisterBeneficiaryPayload): Promise<ApiResponse<LoginResponseData>> => {
     const res = await api.post('/auth/register', payload);

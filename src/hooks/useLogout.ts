@@ -12,8 +12,28 @@ export interface UseLogoutOptions {
   onError?: (error: unknown) => void;
 }
 
+function resolveDefaultLogoutRedirect(): string {
+  if (typeof window === "undefined") return "/auth/login";
+  const host = window.location.hostname.toLowerCase();
+  if (
+    host.startsWith("admin.") ||
+    host.startsWith("portal.") ||
+    host.startsWith("certificates.")
+  ) {
+    return "/login";
+  }
+  const path = window.location.pathname;
+  if (path.startsWith("/admin") || path.startsWith("/terminal")) {
+    return "/admin-login";
+  }
+  if (path.startsWith("/portal")) {
+    return "/auth/portal-login";
+  }
+  return "/auth/login";
+}
+
 export function useLogout(options: UseLogoutOptions = {}) {
-  const { redirectTo = "/auth/login", onSuccess, onError } = options;
+  const { redirectTo, onSuccess, onError } = options;
   const router = useRouter();
   const queryClient = useQueryClient();
   const { refreshToken, clearAuth } = useAuthStore();
@@ -36,7 +56,7 @@ export function useLogout(options: UseLogoutOptions = {}) {
       onSuccess?.();
 
       // 5. Redirect user
-      router.push(redirectTo);
+      router.push(redirectTo || resolveDefaultLogoutRedirect());
     },
     onError: (error) => {
       console.warn("Logout API error:", error);

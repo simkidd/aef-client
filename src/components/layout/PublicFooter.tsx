@@ -7,6 +7,13 @@ import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { MapPin, Phone, Mail, ArrowRight, Heart } from "lucide-react";
 
 export default function PublicFooter() {
+  const openSubdomain = (subdomain: "portal" | "certificates", path = "") => {
+    if (typeof window === "undefined") return;
+    const { protocol, host } = window.location;
+    const baseHost = host.replace(/^(www|admin|portal|certificates)\./i, "");
+    window.location.href = `${protocol}//${subdomain}.${baseHost}${path}`;
+  };
+
   return (
     <footer className="border-t border-border bg-slate-950 text-slate-300">
       {/* Upper Impact CTA Strip */}
@@ -22,13 +29,14 @@ export default function PublicFooter() {
           </div>
 
           <div className="flex flex-wrap items-center justify-center gap-3">
-            <Link
-              href="/auth/register"
+            <button
+              type="button"
+              onClick={() => openSubdomain("portal", "/register")}
               className="inline-flex items-center gap-2 h-11 px-6 rounded-full bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-bold transition-all shadow-md shadow-primary/20 hover:scale-105 active:scale-[0.98] cursor-pointer"
             >
               <span>Apply for Training</span>
               <ArrowRight className="h-3.5 w-3.5" />
-            </Link>
+            </button>
 
             <Link
               href="/programs"
@@ -113,14 +121,31 @@ export default function PublicFooter() {
             </h3>
             <ul className="space-y-2.5 text-xs text-slate-400">
               <li>
-                <Link href="/auth/register" className="text-primary font-semibold hover:text-primary/90 transition-colors">
+                <button
+                  type="button"
+                  onClick={() => openSubdomain("portal", "/register")}
+                  className="text-primary font-semibold hover:text-primary/90 transition-colors cursor-pointer"
+                >
                   Apply for Training
-                </Link>
+                </button>
               </li>
               <li>
-                <Link href="/auth/login" className="hover:text-primary transition-colors">
+                <button
+                  type="button"
+                  onClick={() => openSubdomain("portal", "/login")}
+                  className="hover:text-primary transition-colors cursor-pointer"
+                >
                   Trainee Portal Login
-                </Link>
+                </button>
+              </li>
+              <li>
+                <button
+                  type="button"
+                  onClick={() => openSubdomain("certificates", "/login")}
+                  className="hover:text-primary transition-colors cursor-pointer"
+                >
+                  Certificate Portal
+                </button>
               </li>
               <li>
                 <Link href="/contact" className="hover:text-primary transition-colors">
@@ -138,7 +163,10 @@ export default function PublicFooter() {
             <div className="space-y-3 text-xs text-slate-400">
               <div className="flex items-start gap-2.5">
                 <MapPin className="h-4 w-4 text-primary shrink-0 mt-0.5" />
-                <span>Regional Training Centres across Nigeria</span>
+                <span>
+                  4b Onne Road, Port Harcourt, Rivers State &bull; No. 1 Otiotio
+                  Road, Yenagoa, Bayelsa State, Nigeria
+                </span>
               </div>
               <div className="flex items-center gap-2.5">
                 <Phone className="h-4 w-4 text-primary shrink-0" />
@@ -148,8 +176,8 @@ export default function PublicFooter() {
               </div>
               <div className="flex items-center gap-2.5">
                 <Mail className="h-4 w-4 text-primary shrink-0" />
-                <a href="mailto:info@adelefoundation.org" className="hover:text-white transition-colors">
-                  info@adelefoundation.org
+                <a href="mailto:support@aefng.com" className="hover:text-white transition-colors">
+                  support@aefng.com
                 </a>
               </div>
               <div className="pt-1">

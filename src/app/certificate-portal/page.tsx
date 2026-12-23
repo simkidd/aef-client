@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import Cookies from "js-cookie";
 import {
   Award,
   Download,
@@ -33,17 +34,13 @@ export default function CertificatePortalPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [isDownloading, setIsDownloading] = useState(false);
 
+  const getLoginPath = () =>
+    typeof window !== "undefined" &&
+    window.location.hostname.toLowerCase().startsWith("certificates.")
+      ? "/login"
+      : "/certificate-portal/login";
+
   useEffect(() => {
-    const token =
-      typeof window !== "undefined"
-        ? localStorage.getItem(CERT_PORTAL_TOKEN_KEY)
-        : null;
-
-    if (!token) {
-      router.replace("/certificate-portal/login");
-      return;
-    }
-
     let cancelled = false;
     (async () => {
       try {
@@ -59,7 +56,8 @@ export default function CertificatePortalPage() {
         if (!cancelled) {
           localStorage.removeItem(CERT_PORTAL_TOKEN_KEY);
           localStorage.removeItem(CERT_PORTAL_USER_KEY);
-          router.replace("/certificate-portal/login");
+          Cookies.remove(CERT_PORTAL_TOKEN_KEY);
+          router.replace(getLoginPath());
         }
       } finally {
         if (!cancelled) setIsLoading(false);
@@ -74,7 +72,8 @@ export default function CertificatePortalPage() {
   const handleLogout = () => {
     localStorage.removeItem(CERT_PORTAL_TOKEN_KEY);
     localStorage.removeItem(CERT_PORTAL_USER_KEY);
-    router.replace("/certificate-portal/login");
+    Cookies.remove(CERT_PORTAL_TOKEN_KEY);
+    router.replace(getLoginPath());
   };
 
   const handleDownloadPdf = async () => {

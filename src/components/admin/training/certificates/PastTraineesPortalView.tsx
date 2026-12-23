@@ -148,7 +148,15 @@ export const PastTraineesPortalView: React.FC = () => {
 
   useEffect(() => {
     if (typeof window !== "undefined") {
-      setPortalUrl(`${window.location.origin}/certificate-portal/login`);
+      const { protocol, host, origin } = window.location;
+      if (host.toLowerCase().startsWith("admin.")) {
+        const certHost = host.replace(/^admin\./i, "certificates.");
+        setPortalUrl(`${protocol}//${certHost}/login`);
+      } else if (host.toLowerCase().startsWith("certificates.")) {
+        setPortalUrl(`${origin}/login`);
+      } else {
+        setPortalUrl(`${origin}/certificate-portal/login`);
+      }
     }
   }, []);
 

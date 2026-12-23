@@ -1,9 +1,29 @@
 import axios from "axios";
 import Cookies from "js-cookie";
-import { COOKIE_KEYS } from "@/constants/cookies.constants";
+import { getCookieKeysForLocation } from "@/constants/cookies.constants";
 
 const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api/v1";
+
+function getLoginRedirectPath(): string {
+  if (typeof window === "undefined") return "/auth/login";
+  const host = window.location.hostname.toLowerCase();
+  if (
+    host.startsWith("admin.") ||
+    host.startsWith("portal.") ||
+    host.startsWith("certificates.")
+  ) {
+    return "/login";
+  }
+  const path = window.location.pathname;
+  if (path.startsWith("/admin") || path.startsWith("/terminal")) {
+    return "/admin-login";
+  }
+  if (path.startsWith("/portal")) {
+    return "/auth/portal-login";
+  }
+  return "/auth/login";
+}
 
 export const api = axios.create({
   baseURL: API_BASE_URL,
@@ -16,7 +36,8 @@ export const api = axios.create({
 api.interceptors.request.use(
   (config) => {
     if (typeof window !== "undefined") {
-      const token = Cookies.get(COOKIE_KEYS.AUTH_TOKEN);
+      const keys = getCookieKeysForLocation();
+      const token = Cookies.get(keys.AUTH_TOKEN);
       if (token) {
         config.headers.Authorization = `Bearer ${token}`;
       }
@@ -69,12 +90,13 @@ api.interceptors.response.use(
         return Promise.reject(error);
       }
 
-      const refreshToken = Cookies.get(COOKIE_KEYS.REFRESH_TOKEN);
+      const keys = getCookieKeysForLocation();
+      const refreshToken = Cookies.get(keys.REFRESH_TOKEN);
       if (!refreshToken) {
-        Cookies.remove(COOKIE_KEYS.AUTH_TOKEN);
-        Cookies.remove(COOKIE_KEYS.REFRESH_TOKEN);
-        Cookies.remove(COOKIE_KEYS.USER);
-        window.location.href = "/auth/login";
+        Cookies.remove(keys.AUTH_TOKEN);
+        Cookies.remove(keys.REFRESH_TOKEN);
+        Cookies.remove(keys.USER);
+        window.location.href = getLoginRedirectPath();
         return Promise.reject(error);
       }
 
@@ -102,12 +124,12 @@ api.interceptors.response.use(
           user: updatedUser,
         } = response.data.data;
 
-        Cookies.set(COOKIE_KEYS.AUTH_TOKEN, newAccessToken, { expires: 7, sameSite: "lax" });
+        Cookies.set(keys.AUTH_TOKEN, newAccessToken, { expires: 7, sameSite: "lax" });
         if (newRefreshToken) {
-          Cookies.set(COOKIE_KEYS.REFRESH_TOKEN, newRefreshToken, { expires: 30, sameSite: "lax" });
+          Cookies.set(keys.REFRESH_TOKEN, newRefreshToken, { expires: 30, sameSite: "lax" });
         }
         if (updatedUser) {
-          Cookies.set(COOKIE_KEYS.USER, JSON.stringify(updatedUser), { expires: 7, sameSite: "lax" });
+          Cookies.set(keys.USER, JSON.stringify(updatedUser), { expires: 7, sameSite: "lax" });
         }
 
         api.defaults.headers.common["Authorization"] =
@@ -118,10 +140,10 @@ api.interceptors.response.use(
         return api(originalRequest);
       } catch (refreshErr) {
         processQueue(refreshErr, null);
-        Cookies.remove(COOKIE_KEYS.AUTH_TOKEN);
-        Cookies.remove(COOKIE_KEYS.REFRESH_TOKEN);
-        Cookies.remove(COOKIE_KEYS.USER);
-        window.location.href = "/auth/login";
+        Cookies.remove(keys.AUTH_TOKEN);
+        Cookies.remove(keys.REFRESH_TOKEN);
+        Cookies.remove(keys.USER);
+        window.location.href = getLoginRedirectPath();
         return Promise.reject(refreshErr);
       } finally {
         isRefreshing = false;
