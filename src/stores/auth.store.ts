@@ -54,20 +54,20 @@ export const useAuthStore = create<AuthState>()(
               !window.location.pathname.startsWith("/auth/portal-login"));
           const keys = isAdminContext ? ADMIN_COOKIE_KEYS : PORTAL_COOKIE_KEYS;
 
-          Cookies.set(keys.AUTH_TOKEN, token, {
-            expires: 7,
-            sameSite: "lax",
-          });
+          const cookieOptions = {
+  expires: 7,
+  sameSite: "lax" as const,
+  path: "/",
+};
+          
+          Cookies.set(keys.AUTH_TOKEN, token, cookieOptions);
           if (refreshToken) {
             Cookies.set(keys.REFRESH_TOKEN, refreshToken, {
+              ...cookieOptions,
               expires: 30,
-              sameSite: "lax",
             });
           }
-          Cookies.set(keys.USER, JSON.stringify(user), {
-            expires: 7,
-            sameSite: "lax",
-          });
+          Cookies.set(keys.USER, JSON.stringify(user), cookieOptions);
         }
 
         const userAssigned =
@@ -140,9 +140,10 @@ export const useAuthStore = create<AuthState>()(
       clearAuth: () => {
         if (typeof window !== "undefined") {
           const keys = getCookieKeysForLocation();
-          Cookies.remove(keys.AUTH_TOKEN);
-          Cookies.remove(keys.REFRESH_TOKEN);
-          Cookies.remove(keys.USER);
+
+          Cookies.remove(keys.AUTH_TOKEN, { path: "/" });
+Cookies.remove(keys.REFRESH_TOKEN, { path: "/" });
+Cookies.remove(keys.USER, { path: "/" });
         }
 
         set({
