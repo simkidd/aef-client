@@ -2,7 +2,11 @@ import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
 import Cookies from "js-cookie";
 import { User } from "../interfaces";
-import { COOKIE_KEYS } from "../constants/cookies.constants";
+import {
+  ADMIN_COOKIE_KEYS,
+  PORTAL_COOKIE_KEYS,
+  getCookieKeysForLocation,
+} from "../constants/cookies.constants";
 
 interface AuthState {
   user: User | null;
@@ -39,17 +43,28 @@ export const useAuthStore = create<AuthState>()(
 
       setAuth: (user: User, token: string, refreshToken?: string) => {
         if (typeof window !== "undefined") {
-          Cookies.set(COOKIE_KEYS.AUTH_TOKEN, token, {
+          const isAdminContext =
+            window.location.hostname.toLowerCase().startsWith("admin.") ||
+            window.location.pathname.startsWith("/admin") ||
+            window.location.pathname.startsWith("/terminal") ||
+            window.location.pathname.startsWith("/admin-login") ||
+            ((user?.isStaff || user?.roles?.includes("SUPER_ADMIN")) &&
+              !window.location.hostname.toLowerCase().startsWith("portal.") &&
+              !window.location.pathname.startsWith("/portal") &&
+              !window.location.pathname.startsWith("/auth/portal-login"));
+          const keys = isAdminContext ? ADMIN_COOKIE_KEYS : PORTAL_COOKIE_KEYS;
+
+          Cookies.set(keys.AUTH_TOKEN, token, {
             expires: 7,
             sameSite: "lax",
           });
           if (refreshToken) {
-            Cookies.set(COOKIE_KEYS.REFRESH_TOKEN, refreshToken, {
+            Cookies.set(keys.REFRESH_TOKEN, refreshToken, {
               expires: 30,
               sameSite: "lax",
             });
           }
-          Cookies.set(COOKIE_KEYS.USER, JSON.stringify(user), {
+          Cookies.set(keys.USER, JSON.stringify(user), {
             expires: 7,
             sameSite: "lax",
           });
@@ -76,13 +91,14 @@ export const useAuthStore = create<AuthState>()(
 
       setUser: (user: User | null) => {
         if (typeof window !== "undefined") {
+          const keys = getCookieKeysForLocation();
           if (user) {
-            Cookies.set(COOKIE_KEYS.USER, JSON.stringify(user), {
+            Cookies.set(keys.USER, JSON.stringify(user), {
               expires: 7,
               sameSite: "lax",
             });
           } else {
-            Cookies.remove(COOKIE_KEYS.USER);
+            Cookies.remove(keys.USER);
           }
         }
 
@@ -108,13 +124,14 @@ export const useAuthStore = create<AuthState>()(
 
       setToken: (token: string | null) => {
         if (typeof window !== "undefined") {
+          const keys = getCookieKeysForLocation();
           if (token) {
-            Cookies.set(COOKIE_KEYS.AUTH_TOKEN, token, {
+            Cookies.set(keys.AUTH_TOKEN, token, {
               expires: 7,
               sameSite: "lax",
             });
           } else {
-            Cookies.remove(COOKIE_KEYS.AUTH_TOKEN);
+            Cookies.remove(keys.AUTH_TOKEN);
           }
         }
         set({ token, isAuthenticated: !!token });
@@ -122,9 +139,10 @@ export const useAuthStore = create<AuthState>()(
 
       clearAuth: () => {
         if (typeof window !== "undefined") {
-          Cookies.remove(COOKIE_KEYS.AUTH_TOKEN);
-          Cookies.remove(COOKIE_KEYS.REFRESH_TOKEN);
-          Cookies.remove(COOKIE_KEYS.USER);
+          const keys = getCookieKeysForLocation();
+          Cookies.remove(keys.AUTH_TOKEN);
+          Cookies.remove(keys.REFRESH_TOKEN);
+          Cookies.remove(keys.USER);
         }
 
         set({

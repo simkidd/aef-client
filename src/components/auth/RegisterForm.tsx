@@ -99,7 +99,10 @@ export function RegisterForm() {
         setAuth(res.data.user, res.data.accessToken, res.data.refreshToken);
         queryClient.setQueryData(["auth", "me"], res.data.user);
       }
-      router.push("/portal");
+      const isPortalSubdomain =
+        typeof window !== "undefined" &&
+        window.location.hostname.toLowerCase().startsWith("portal.");
+      router.push(isPortalSubdomain ? "/" : "/portal");
     },
     onError: (err: any) => {
       toast.add({

@@ -5,6 +5,17 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
+export function toSubdomainHref(
+  href: string,
+  prefix: "/admin" | "/portal",
+  isSubdomain: boolean,
+): string {
+  if (!isSubdomain) return href;
+  if (href === prefix) return "/";
+  if (href.startsWith(`${prefix}/`)) return href.slice(prefix.length);
+  return href;
+}
+
 export function formatDate(
   date: string | Date | undefined | null,
   includeTime: boolean = false,

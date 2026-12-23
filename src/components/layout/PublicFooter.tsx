@@ -7,6 +7,13 @@ import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { MapPin, Phone, Mail, ArrowRight, Heart } from "lucide-react";
 
 export default function PublicFooter() {
+  const openSubdomain = (subdomain: "portal" | "certificates", path = "") => {
+    if (typeof window === "undefined") return;
+    const { protocol, host } = window.location;
+    const baseHost = host.replace(/^(www|admin|portal|certificates)\./i, "");
+    window.location.href = `${protocol}//${subdomain}.${baseHost}${path}`;
+  };
+
   return (
     <footer className="border-t border-border bg-slate-950 text-slate-300">
       {/* Upper Impact CTA Strip */}
@@ -17,18 +24,20 @@ export default function PublicFooter() {
               Ready to Build a High-Demand Skill?
             </p>
             <p className="text-xs text-emerald-300/85 mt-1 max-w-xl">
-              Tuition-free training, practical workshop toolkits, and recognized certification.
+              Tuition-free training, practical workshop toolkits, and recognized
+              certification.
             </p>
           </div>
 
           <div className="flex flex-wrap items-center justify-center gap-3">
-            <Link
-              href="/auth/register"
+            <button
+              type="button"
+              onClick={() => openSubdomain("portal", "/register")}
               className="inline-flex items-center gap-2 h-11 px-6 rounded-full bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-bold transition-all shadow-md shadow-primary/20 hover:scale-105 active:scale-[0.98] cursor-pointer"
             >
               <span>Apply for Training</span>
               <ArrowRight className="h-3.5 w-3.5" />
-            </Link>
+            </button>
 
             <Link
               href="/programs"
@@ -68,7 +77,9 @@ export default function PublicFooter() {
             </Link>
 
             <p className="text-xs leading-relaxed text-slate-400">
-              Equipping youth, women, and underserved communities with tuition-free vocational skills, accredited digital bootcamps, and enterprise starter toolkits.
+              Equipping youth, women, and underserved communities with
+              tuition-free vocational skills, accredited digital bootcamps, and
+              enterprise starter toolkits.
             </p>
           </div>
 
@@ -79,27 +90,42 @@ export default function PublicFooter() {
             </h3>
             <ul className="space-y-2.5 text-xs text-slate-400">
               <li>
-                <Link href="/programs" className="hover:text-primary transition-colors">
+                <Link
+                  href="/programs"
+                  className="hover:text-primary transition-colors"
+                >
                   Vocational Skills
                 </Link>
               </li>
               <li>
-                <Link href="/about" className="hover:text-primary transition-colors">
+                <Link
+                  href="/about"
+                  className="hover:text-primary transition-colors"
+                >
                   About Our Mission
                 </Link>
               </li>
               <li>
-                <Link href="/#faqs" className="hover:text-primary transition-colors">
+                <Link
+                  href="/#faqs"
+                  className="hover:text-primary transition-colors"
+                >
                   Frequently Asked Questions
                 </Link>
               </li>
               <li>
-                <Link href="/stories" className="hover:text-primary transition-colors">
+                <Link
+                  href="/stories"
+                  className="hover:text-primary transition-colors"
+                >
                   Success Stories
                 </Link>
               </li>
               <li>
-                <Link href="/gallery" className="hover:text-primary transition-colors">
+                <Link
+                  href="/gallery"
+                  className="hover:text-primary transition-colors"
+                >
                   Field Photo Gallery
                 </Link>
               </li>
@@ -113,17 +139,37 @@ export default function PublicFooter() {
             </h3>
             <ul className="space-y-2.5 text-xs text-slate-400">
               <li>
-                <Link href="/auth/register" className="text-primary font-semibold hover:text-primary/90 transition-colors">
+                <button
+                  type="button"
+                  onClick={() => openSubdomain("portal", "/register")}
+                  className="text-primary font-semibold hover:text-primary/90 transition-colors cursor-pointer"
+                >
                   Apply for Training
-                </Link>
+                </button>
               </li>
               <li>
-                <Link href="/auth/login" className="hover:text-primary transition-colors">
+                <button
+                  type="button"
+                  onClick={() => openSubdomain("portal", "/login")}
+                  className="hover:text-primary transition-colors cursor-pointer"
+                >
                   Trainee Portal Login
-                </Link>
+                </button>
               </li>
               <li>
-                <Link href="/contact" className="hover:text-primary transition-colors">
+                <button
+                  type="button"
+                  onClick={() => openSubdomain("certificates", "/login")}
+                  className="hover:text-primary transition-colors cursor-pointer"
+                >
+                  Certificate Portal
+                </button>
+              </li>
+              <li>
+                <Link
+                  href="/contact"
+                  className="hover:text-primary transition-colors"
+                >
                   Partner / Sponsor
                 </Link>
               </li>
@@ -138,18 +184,24 @@ export default function PublicFooter() {
             <div className="space-y-3 text-xs text-slate-400">
               <div className="flex items-start gap-2.5">
                 <MapPin className="h-4 w-4 text-primary shrink-0 mt-0.5" />
-                <span>Regional Training Centres across Nigeria</span>
+                <span>4b Onne Road, Port Harcourt, Rivers State, Nigeria</span>
               </div>
               <div className="flex items-center gap-2.5">
                 <Phone className="h-4 w-4 text-primary shrink-0" />
-                <a href="tel:+2348012345678" className="hover:text-white transition-colors">
+                <a
+                  href="tel:+2348012345678"
+                  className="hover:text-white transition-colors"
+                >
                   +234 801 234 5678
                 </a>
               </div>
               <div className="flex items-center gap-2.5">
                 <Mail className="h-4 w-4 text-primary shrink-0" />
-                <a href="mailto:info@adelefoundation.org" className="hover:text-white transition-colors">
-                  info@adelefoundation.org
+                <a
+                  href="mailto:support@aefng.com"
+                  className="hover:text-white transition-colors"
+                >
+                  support@aefng.com
                 </a>
               </div>
               <div className="pt-1">
@@ -169,7 +221,8 @@ export default function PublicFooter() {
         <div className="mt-10 pt-6 border-t border-slate-800/80 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
             <p>
-              &copy; {new Date().getFullYear()} Adele Empowerment Foundation. All rights reserved.
+              &copy; {new Date().getFullYear()} Adele Empowerment Foundation.
+              All rights reserved.
             </p>
             <span className="hidden sm:inline text-slate-700">•</span>
             <p className="text-[11px] text-slate-500">
@@ -185,14 +238,22 @@ export default function PublicFooter() {
             </p>
           </div>
           <div className="flex items-center gap-4 text-[11px]">
-            <Link href="/contact" className="hover:text-white transition-colors">
+            <Link
+              href="/contact"
+              className="hover:text-white transition-colors"
+            >
               Privacy Policy
             </Link>
-            <Link href="/contact" className="hover:text-white transition-colors">
+            <Link
+              href="/contact"
+              className="hover:text-white transition-colors"
+            >
               Terms of Training
             </Link>
             <div className="flex items-center gap-2 pl-3 border-l border-slate-800">
-              <span className="text-[10px] text-slate-500 font-medium">Theme:</span>
+              <span className="text-[10px] text-slate-500 font-medium">
+                Theme:
+              </span>
               <ThemeToggle />
             </div>
           </div>

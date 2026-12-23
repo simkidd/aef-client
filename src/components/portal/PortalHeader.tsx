@@ -1,8 +1,9 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { toSubdomainHref } from "@/lib/utils";
 import {
   Compass,
   Sparkles,
@@ -23,13 +24,45 @@ export function PortalHeader() {
   const pathname = usePathname();
   const router = useRouter();
   const { user } = useAuthStore();
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  const isPortalSubdomain =
+    mounted &&
+    typeof window !== "undefined" &&
+    window.location.hostname.toLowerCase().startsWith("portal.");
+
+  const toPortalHref = (href: string) =>
+    toSubdomainHref(href, "/portal", isPortalSubdomain);
+
+  const normalizedPath =
+    pathname === "/"
+      ? "/portal"
+      : pathname.startsWith("/portal")
+        ? pathname
+        : `/portal${pathname}`;
+
+  const handleOpenAdmin = () => {
+    if (typeof window !== "undefined") {
+      const { protocol, host } = window.location;
+      if (host.toLowerCase().startsWith("portal.")) {
+        const adminHost = host.replace(/^portal\./i, "admin.");
+        window.location.href = `${protocol}//${adminHost}`;
+        return;
+      }
+    }
+    router.push("/admin");
+  };
 
   // Dynamic breadcrumb label and icon based on current path
   const getPageInfo = () => {
-    if (pathname.startsWith("/portal/programs/")) {
+    if (normalizedPath.startsWith("/portal/programs/")) {
       return { title: "Program Details", icon: Sparkles };
     }
-    switch (pathname) {
+    switch (normalizedPath) {
       case "/portal":
         return { title: "Dashboard", icon: Compass };
       case "/portal/programs":
@@ -76,7 +109,7 @@ export function PortalHeader() {
           <Button
             variant="outline"
             size="sm"
-            onClick={() => router.push("/admin")}
+            onClick={handleOpenAdmin}
             className="gap-1.5 text-xs font-semibold text-primary border-primary/20 bg-primary/10 hover:bg-primary/15 dark:bg-primary/15 dark:text-primary hidden sm:flex"
           >
             <ShieldAlert className="h-3.5 w-3.5 text-primary" />
@@ -92,7 +125,7 @@ export function PortalHeader() {
 
         {/* User Pill / Profile Shortcut */}
         <Link
-          href="/portal/profile"
+          href={toPortalHref("/portal/profile")}
           className="flex items-center gap-2 pl-2 border-l border-slate-200 dark:border-slate-800 hover:opacity-90 transition-opacity"
         >
           <div className="hidden sm:flex flex-col text-right">

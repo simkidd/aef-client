@@ -2,12 +2,11 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
-import { useRouter, usePathname } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 import Logo from "@/components/shared/Logo";
 import { Button } from "@/components/ui/button";
 import { ArrowRight, Menu, X } from "lucide-react";
-import { useAuthStore } from "@/stores";
 
 interface NavLink {
   label: string;
@@ -23,28 +22,16 @@ const navLinks: NavLink[] = [
 ];
 
 export default function PublicHeader() {
-  const router = useRouter();
   const pathname = usePathname();
-  const { isAuthenticated, user } = useAuthStore();
-  const [mounted, setMounted] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const isHome = pathname === "/";
 
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  const handlePortalClick = () => {
-    if (isAuthenticated) {
-      if (user?.isStaff || user?.roles?.includes("SUPER_ADMIN")) {
-        router.push("/admin");
-      } else {
-        router.push("/portal");
-      }
-    } else {
-      router.push("/auth/login");
-    }
+  const openPortalSubdomain = (path = "") => {
+    if (typeof window === "undefined") return;
+    const { protocol, host } = window.location;
+    const baseHost = host.replace(/^(www|admin|portal|certificates)\./i, "");
+    window.location.href = `${protocol}//portal.${baseHost}${path}`;
   };
 
   useEffect(() => {
@@ -132,33 +119,29 @@ export default function PublicHeader() {
 
         {/* Actions: Trainee Portal, Apply Button, Mobile Hamburger */}
         <div className="flex items-center justify-end gap-2.5 sm:gap-3 justify-self-end">
-          {/* Trainee Portal conditioned via useRouter */}
+          {/* Trainee Portal */}
           <button
             type="button"
-            onClick={handlePortalClick}
+            onClick={() => openPortalSubdomain("/login")}
             className={`hidden sm:inline-flex items-center text-xs sm:text-sm font-semibold transition-colors px-2.5 py-1.5 rounded-lg cursor-pointer ${
               isTransparent
                 ? "text-white/85 hover:text-white"
                 : "text-muted-foreground hover:text-foreground"
             }`}
           >
-            {mounted && isAuthenticated
-              ? user?.isStaff || user?.roles?.includes("SUPER_ADMIN")
-                ? "Admin Portal"
-                : "Trainee Portal"
-              : "Login"}
+            Trainee Portal
           </button>
 
           {/* Apply Now (Registration CTA) */}
-          <Link href="/auth/register">
-            <Button
-              size="sm"
-              className="h-10 px-5 font-bold text-xs sm:text-sm rounded-full bg-primary hover:bg-primary/90 text-primary-foreground shadow-md shadow-primary/20 gap-1.5 transition-all hover:scale-105"
-            >
-              <span>Apply Now</span>
-              <ArrowRight className="h-3.5 w-3.5" />
-            </Button>
-          </Link>
+          <Button
+            type="button"
+            size="sm"
+            onClick={() => openPortalSubdomain("/register")}
+            className="h-10 px-5 font-bold text-xs sm:text-sm rounded-full bg-primary hover:bg-primary/90 text-primary-foreground shadow-md shadow-primary/20 gap-1.5 transition-all hover:scale-105 cursor-pointer"
+          >
+            <span>Apply Now</span>
+            <ArrowRight className="h-3.5 w-3.5" />
+          </Button>
 
           {/* Mobile Menu Hamburger */}
           <button
@@ -213,29 +196,27 @@ export default function PublicHeader() {
             className="animate-in fade-in slide-in-from-top-2 duration-300 fill-mode-both pt-6 border-t border-border/70 flex flex-col gap-4 mt-auto"
           >
             <div className="flex flex-col gap-2.5">
-              <Link
-                href="/auth/register"
-                onClick={() => setMobileMenuOpen(false)}
+              <Button
+                type="button"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  openPortalSubdomain("/register");
+                }}
+                className="w-full text-sm font-bold rounded-full h-12 bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg shadow-primary/25 gap-2 cursor-pointer"
               >
-                <Button className="w-full text-sm font-bold rounded-full h-12 bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg shadow-primary/25 gap-2">
-                  <span>Apply for Cohort 2026</span>
-                  <ArrowRight className="h-4 w-4" />
-                </Button>
-              </Link>
+                <span>Apply for Cohort 2026</span>
+                <ArrowRight className="h-4 w-4" />
+              </Button>
               <Button
                 type="button"
                 variant="outline"
                 onClick={() => {
                   setMobileMenuOpen(false);
-                  handlePortalClick();
+                  openPortalSubdomain("/login");
                 }}
                 className="w-full text-sm font-semibold rounded-full h-11 border-border text-foreground hover:bg-muted cursor-pointer"
               >
-                {mounted && isAuthenticated
-                  ? user?.isStaff || user?.roles?.includes("SUPER_ADMIN")
-                    ? "Go to Admin Dashboard"
-                    : "Go to Trainee Portal"
-                  : "Login"}
+                Trainee Portal
               </Button>
             </div>
 

@@ -17,6 +17,7 @@ import {
 import { useAuthStore } from "@/stores/auth.store";
 import { ADMIN_NAV_GROUPS } from "@/config/admin-navigation.config";
 import { NotificationDropdown } from "../common/NotificationDropdown";
+import { toSubdomainHref } from "@/lib/utils";
 
 export function AdminHeader() {
   const pathname = usePathname();
@@ -37,21 +38,28 @@ export function AdminHeader() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
 
+  const normalizedPath =
+    pathname === "/"
+      ? "/admin"
+      : pathname.startsWith("/admin") || pathname.startsWith("/terminal")
+        ? pathname
+        : `/admin${pathname}`;
+
   // Derive current group & page label for breadcrumb
   const currentLocation = useMemo(() => {
     let bestMatch: { group: string; label: string; href: string } | null = null;
     for (const group of ADMIN_NAV_GROUPS) {
       for (const item of group.items) {
         const matches =
-          pathname === item.href ||
-          (item.href !== "/admin" && pathname.startsWith(item.href + "/"));
+          normalizedPath === item.href ||
+          (item.href !== "/admin" && normalizedPath.startsWith(item.href + "/"));
         if (matches && (!bestMatch || item.href.length > bestMatch.href.length)) {
           bestMatch = { group: group.group, label: item.label, href: item.href };
         }
       }
     }
     return bestMatch || { group: "Core", label: "Dashboard", href: "/admin" };
-  }, [pathname]);
+  }, [normalizedPath]);
 
   // Accessible navigation items for Quick Jump
   const searchableItems = useMemo(() => {
@@ -78,7 +86,10 @@ export function AdminHeader() {
   const handleNavigate = (href: string) => {
     setIsSearchOpen(false);
     setQuery("");
-    router.push(href);
+    const isAdminSubdomain =
+      typeof window !== "undefined" &&
+      window.location.hostname.toLowerCase().startsWith("admin.");
+    router.push(toSubdomainHref(href, "/admin", isAdminSubdomain));
   };
 
   return (

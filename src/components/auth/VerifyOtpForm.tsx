@@ -76,13 +76,21 @@ export function VerifyOtpForm() {
         type: 'success',
       });
 
+      const host =
+        typeof window !== "undefined"
+          ? window.location.hostname.toLowerCase()
+          : "";
+      const isSubdomain =
+        host.startsWith("admin.") || host.startsWith("portal.");
+
       if (variables.purpose === 'PASSWORD_RESET') {
         setTimeout(() => {
-          router.push(`/auth/reset-password?email=${encodeURIComponent(variables.email)}`);
+          const resetPath = isSubdomain ? '/reset-password' : '/auth/reset-password';
+          router.push(`${resetPath}?email=${encodeURIComponent(variables.email)}`);
         }, 1000);
       } else if (variables.purpose === 'LOGIN' && res.data?.accessToken) {
         setTimeout(() => {
-          router.push('/portal');
+          router.push(isSubdomain ? '/' : '/portal');
         }, 1000);
       }
     },

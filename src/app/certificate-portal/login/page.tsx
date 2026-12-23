@@ -1,8 +1,9 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import Cookies from "js-cookie";
 import { Eye, EyeOff, Loader2, Lock, Mail, ArrowRight } from "lucide-react";
 import Logo from "@/components/shared/Logo";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
@@ -23,15 +24,6 @@ export default function CertificatePortalLoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
 
-  useEffect(() => {
-    if (typeof window !== "undefined") {
-      const existing = localStorage.getItem(CERT_PORTAL_TOKEN_KEY);
-      if (existing) {
-        router.replace("/certificate-portal");
-      }
-    }
-  }, [router]);
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!email.trim() || !password) {
@@ -47,16 +39,23 @@ export default function CertificatePortalLoginPage() {
     try {
       const { token, trainee } = await pastTraineePortalApi.login(
         email.trim(),
-        password
+        password,
       );
       localStorage.setItem(CERT_PORTAL_TOKEN_KEY, token);
       localStorage.setItem(CERT_PORTAL_USER_KEY, JSON.stringify(trainee));
+      Cookies.set(CERT_PORTAL_TOKEN_KEY, token, {
+        expires: 7,
+        sameSite: "lax",
+      });
       toast.add({
         title: "Signed in successfully",
         description: `Welcome, ${trainee.fullName}`,
         type: "success",
       });
-      router.push("/certificate-portal");
+      const isCertSubdomain =
+        typeof window !== "undefined" &&
+        window.location.hostname.toLowerCase().startsWith("certificates.");
+      router.push(isCertSubdomain ? "/" : "/certificate-portal");
     } catch (err: any) {
       const msg =
         err?.response?.data?.message ||
@@ -99,11 +98,11 @@ export default function CertificatePortalLoginPage() {
         <div className="w-full max-w-md mx-auto bg-card text-card-foreground border border-border rounded-xl p-6 sm:p-8 shadow-sm space-y-5 animate-in fade-in slide-in-from-bottom-2 duration-300">
           <div className="space-y-1.5 text-center border-b border-border/60 pb-4">
             <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground font-heading">
-              Certificate Portal
+              Sign in
             </h1>
             <p className="text-xs text-muted-foreground leading-relaxed">
-              Sign in with the email and password sent to you to view and
-              download your certificate.
+              Enter the email and password sent to you to access your
+              certificate.
             </p>
           </div>
 

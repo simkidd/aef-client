@@ -9,7 +9,7 @@ import { BiometricsDeviceCard } from "./BiometricsDeviceCard";
 import { RawScansTable } from "./RawScansTable";
 import { ScanDetailsSheet } from "./ScanDetailsSheet";
 import { BiometricsFilters } from "./BiometricsFilters";
-import { useDebounce } from "@/hooks";
+import { useDebounce, useTabSearchParam } from "@/hooks";
 import {
   useBiometricDevicesQuery,
   useBiometricEventsQuery,
@@ -33,7 +33,10 @@ export const BiometricsManagementView: React.FC<BiometricsManagementViewProps> =
     null,
   );
   const [isScanSheetOpen, setIsScanSheetOpen] = useState(false);
-  const [activeTab, setActiveTab] = useState<"devices" | "logs">("devices");
+  const [activeTab, setActiveTab] = useTabSearchParam(
+    ["devices", "logs"] as const,
+    "devices",
+  );
   const ITEMS_PER_PAGE = 10;
 
   const {
@@ -162,7 +165,7 @@ export const BiometricsManagementView: React.FC<BiometricsManagementViewProps> =
       {/* Tabs View */}
       <Tabs
         value={activeTab}
-        onValueChange={(val) => setActiveTab(val as "devices" | "logs")}
+        onValueChange={setActiveTab}
         className="space-y-4"
       >
         <div className="flex items-center justify-between">

@@ -31,7 +31,19 @@ export const loginSchema = z.object({
 
 export type LoginFormData = z.infer<typeof loginSchema>;
 
-export function LoginForm() {
+export interface LoginFormProps {
+  portalType?: "ADMIN" | "PORTAL";
+  title?: string;
+  subtitle?: string;
+  showRegisterLink?: boolean;
+}
+
+export function LoginForm({
+  portalType,
+  title = "Welcome back",
+  subtitle = "Enter your credentials to continue to your account.",
+  showRegisterLink = true,
+}: LoginFormProps) {
   const [showPassword, setShowPassword] = useState(false);
   const { setAuth } = useAuthStore();
   const router = useRouter();
@@ -51,11 +63,12 @@ export function LoginForm() {
   });
 
   const loginMutation = useMutation({
-    mutationFn: (data: LoginFormData) =>
-      authApi.login({
-        email: data.email,
-        password: data.password,
-      }),
+    mutationFn: (data: LoginFormData) => {
+      const payload = { email: data.email, password: data.password };
+      if (portalType === "ADMIN") return authApi.adminLogin(payload);
+      if (portalType === "PORTAL") return authApi.portalLogin(payload);
+      return authApi.login(payload);
+    },
     onSuccess: (res) => {
       if (res.data) {
         setAuth(res.data.user, res.data.accessToken, res.data.refreshToken);
@@ -65,6 +78,14 @@ export function LoginForm() {
           description: `Welcome back, ${res.data.user.firstName || "User"}!`,
           type: "success",
         });
+        const host =
+          typeof window !== "undefined"
+            ? window.location.hostname.toLowerCase()
+            : "";
+        if (host.startsWith("admin.") || host.startsWith("portal.")) {
+          router.push("/");
+          return;
+        }
         const user = res.data.user;
         if (user.isStaff || user.roles?.includes("SUPER_ADMIN")) {
           router.push("/admin");
@@ -94,10 +115,10 @@ export function LoginForm() {
       {/* 1. Header Typography with Dashboard Card Divider */}
       <div className="space-y-1 text-left border-b border-border/60 pb-3">
         <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground font-heading">
-          Welcome back
+          {title}
         </h1>
         <p className="text-xs text-muted-foreground leading-relaxed">
-          Enter your credentials to continue to your account.
+          {subtitle}
         </p>
       </div>
 
@@ -195,24 +216,26 @@ export function LoginForm() {
       </form>
 
       {/* 4. Secondary Navigation */}
-      <div className="pt-1 space-y-2 text-center text-xs">
-        <p className="text-muted-foreground">
-          Don&apos;t have an account?{" "}
+      {showRegisterLink && portalType !== "ADMIN" && (
+        <div className="pt-1 space-y-2 text-center text-xs">
+          <p className="text-muted-foreground">
+            Don&apos;t have an account?{" "}
+            <Link
+              href="/auth/register"
+              className="font-semibold text-primary hover:underline transition-colors"
+            >
+              Create an account
+            </Link>
+          </p>
           <Link
-            href="/auth/register"
-            className="font-semibold text-primary hover:underline transition-colors"
+            href="/auth/verify-otp"
+            className="text-[11px] text-muted-foreground hover:text-foreground inline-flex items-center justify-center gap-1.5 transition-colors"
           >
-            Create an account
+            <KeyRound className="h-3 w-3 text-primary" />
+            <span>Verify email with code</span>
           </Link>
-        </p>
-        <Link
-          href="/auth/verify-otp"
-          className="text-[11px] text-muted-foreground hover:text-foreground inline-flex items-center justify-center gap-1.5 transition-colors"
-        >
-          <KeyRound className="h-3 w-3 text-primary" />
-          <span>Verify email with code</span>
-        </Link>
-      </div>
+        </div>
+      )}
     </div>
   );
 }

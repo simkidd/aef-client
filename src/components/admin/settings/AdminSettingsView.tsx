@@ -3,11 +3,19 @@
 import React from "react";
 import { Building2, Clock, History } from "lucide-react";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
+import { useTabSearchParam } from "@/hooks";
 import { OrgProfileSettingsForm } from "./OrgProfileSettingsForm";
 import { AttendancePolicySettingsForm } from "./AttendancePolicySettingsForm";
 import { AuditTrailExplorerView } from "../audit-logs/AuditTrailExplorerView";
 
+const SETTINGS_TABS = ["org-profile", "attendance-rules", "audit-trail"] as const;
+
 export function AdminSettingsView() {
+  const [activeTab, setActiveTab] = useTabSearchParam(
+    SETTINGS_TABS,
+    "org-profile",
+  );
+
   return (
     <div className="space-y-6 max-w-6xl">
       {/* Page Header */}
@@ -21,7 +29,11 @@ export function AdminSettingsView() {
       </div>
 
       {/* Tabs */}
-      <Tabs defaultValue="org-profile" className="space-y-6">
+      <Tabs
+        value={activeTab}
+        onValueChange={setActiveTab}
+        className="space-y-6"
+      >
         <TabsList className="bg-muted p-1 rounded-xl h-10 w-fit">
           <TabsTrigger
             value="org-profile"
