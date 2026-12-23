@@ -46,16 +46,20 @@ export default function CertificatePortalLoginPage() {
       Cookies.set(CERT_PORTAL_TOKEN_KEY, token, {
         expires: 7,
         sameSite: "lax",
+        path: "/",
       });
       toast.add({
         title: "Signed in successfully",
         description: `Welcome, ${trainee.fullName}`,
         type: "success",
       });
-      const isCertSubdomain =
-        typeof window !== "undefined" &&
-        window.location.hostname.toLowerCase().startsWith("certificates.");
-      router.push(isCertSubdomain ? "/" : "/certificate-portal");
+      if (
+  window.location.hostname.toLowerCase().startsWith("certificates.")
+) {
+  window.location.replace("/");
+} else {
+  window.location.replace("/certificate-portal");
+      }
     } catch (err: any) {
       const msg =
         err?.response?.data?.message ||
