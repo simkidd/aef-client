@@ -78,20 +78,20 @@ export function LoginForm({
           description: `Welcome back, ${res.data.user.firstName || "User"}!`,
           type: "success",
         });
-        const host =
-          typeof window !== "undefined"
-            ? window.location.hostname.toLowerCase()
-            : "";
-        if (host.startsWith("admin.") || host.startsWith("portal.")) {
-          router.push("/");
-          return;
-        }
+
         const user = res.data.user;
-        if (user.isStaff || user.roles?.includes("SUPER_ADMIN")) {
-          router.push("/admin");
-        } else {
-          router.push("/portal");
-        }
+
+if (portalType === "ADMIN" || portalType === "PORTAL") {
+  window.location.replace("/");
+  return;
+}
+
+if (user.isStaff || user.roles?.includes("SUPER_ADMIN")) {
+  window.location.replace("/admin");
+} else {
+  window.location.replace("/portal");
+}
+        
       }
     },
     onError: (err: any) => {
