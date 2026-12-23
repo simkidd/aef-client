@@ -56,6 +56,7 @@ import { UserDetailsSheet } from "./UserDetailsSheet";
 import { User } from "@/interfaces";
 import { formatDate } from "@/lib/utils";
 import { useAuthStore } from "@/stores/auth.store";
+import { useTabSearchParam } from "@/hooks";
 import { toast } from "@/components/ui/toast";
 
 type TabType = "all" | "staff" | "beneficiaries" | "inactive";
@@ -101,7 +102,10 @@ const ROLE_BADGES: Record<string, { label: string; color: string }> = {
 export function AdminUsersView() {
   const router = useRouter();
   const { user: currentUser } = useAuthStore();
-  const [activeTab, setActiveTab] = useState<TabType>("all");
+  const [activeTab, setActiveTab] = useTabSearchParam<TabType>(
+    ["all", "staff", "beneficiaries", "inactive"] as const,
+    "all",
+  );
   const [searchQuery, setSearchQuery] = useState("");
   const [page, setPage] = useState(1);
   const [editingUser, setEditingUser] = useState<User | null>(null);
@@ -312,7 +316,7 @@ export function AdminUsersView() {
           <Tabs
             value={activeTab}
             onValueChange={(val) => {
-              setActiveTab(val as TabType);
+              setActiveTab(val);
               setPage(1);
             }}
             className="w-full md:w-auto overflow-x-auto"

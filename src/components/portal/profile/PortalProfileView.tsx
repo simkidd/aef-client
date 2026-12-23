@@ -62,6 +62,7 @@ import {
   useCurrentUserQuery,
   useUpdateProfileMutation,
   useChangePasswordMutation,
+  useTabSearchParam,
 } from "@/hooks";
 import { authApi } from "@/lib/api/auth.api";
 
@@ -152,7 +153,10 @@ export function PortalProfileView() {
   const updateProfileMutation = useUpdateProfileMutation();
   const changePasswordMutation = useChangePasswordMutation();
 
-  const [activeTab, setActiveTab] = useState("personal");
+  const [activeTab, setActiveTab] = useTabSearchParam(
+    ["personal", "contact", "emergency", "security"] as const,
+    "personal",
+  );
   const [copiedCode, setCopiedCode] = useState(false);
   const [isUploadingPassport, setIsUploadingPassport] = useState(false);
   const passportInputRef = React.useRef<HTMLInputElement>(null);
