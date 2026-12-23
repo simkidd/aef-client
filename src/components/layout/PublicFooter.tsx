@@ -24,7 +24,8 @@ export default function PublicFooter() {
               Ready to Build a High-Demand Skill?
             </p>
             <p className="text-xs text-emerald-300/85 mt-1 max-w-xl">
-              Tuition-free training, practical workshop toolkits, and recognized certification.
+              Tuition-free training, practical workshop toolkits, and recognized
+              certification.
             </p>
           </div>
 
@@ -76,7 +77,9 @@ export default function PublicFooter() {
             </Link>
 
             <p className="text-xs leading-relaxed text-slate-400">
-              Equipping youth, women, and underserved communities with tuition-free vocational skills, accredited digital bootcamps, and enterprise starter toolkits.
+              Equipping youth, women, and underserved communities with
+              tuition-free vocational skills, accredited digital bootcamps, and
+              enterprise starter toolkits.
             </p>
           </div>
 
@@ -87,27 +90,42 @@ export default function PublicFooter() {
             </h3>
             <ul className="space-y-2.5 text-xs text-slate-400">
               <li>
-                <Link href="/programs" className="hover:text-primary transition-colors">
+                <Link
+                  href="/programs"
+                  className="hover:text-primary transition-colors"
+                >
                   Vocational Skills
                 </Link>
               </li>
               <li>
-                <Link href="/about" className="hover:text-primary transition-colors">
+                <Link
+                  href="/about"
+                  className="hover:text-primary transition-colors"
+                >
                   About Our Mission
                 </Link>
               </li>
               <li>
-                <Link href="/#faqs" className="hover:text-primary transition-colors">
+                <Link
+                  href="/#faqs"
+                  className="hover:text-primary transition-colors"
+                >
                   Frequently Asked Questions
                 </Link>
               </li>
               <li>
-                <Link href="/stories" className="hover:text-primary transition-colors">
+                <Link
+                  href="/stories"
+                  className="hover:text-primary transition-colors"
+                >
                   Success Stories
                 </Link>
               </li>
               <li>
-                <Link href="/gallery" className="hover:text-primary transition-colors">
+                <Link
+                  href="/gallery"
+                  className="hover:text-primary transition-colors"
+                >
                   Field Photo Gallery
                 </Link>
               </li>
@@ -148,7 +166,10 @@ export default function PublicFooter() {
                 </button>
               </li>
               <li>
-                <Link href="/contact" className="hover:text-primary transition-colors">
+                <Link
+                  href="/contact"
+                  className="hover:text-primary transition-colors"
+                >
                   Partner / Sponsor
                 </Link>
               </li>
@@ -163,20 +184,23 @@ export default function PublicFooter() {
             <div className="space-y-3 text-xs text-slate-400">
               <div className="flex items-start gap-2.5">
                 <MapPin className="h-4 w-4 text-primary shrink-0 mt-0.5" />
-                <span>
-                  4b Onne Road, Port Harcourt, Rivers State &bull; No. 1 Otiotio
-                  Road, Yenagoa, Bayelsa State, Nigeria
-                </span>
+                <span>4b Onne Road, Port Harcourt, Rivers State, Nigeria</span>
               </div>
               <div className="flex items-center gap-2.5">
                 <Phone className="h-4 w-4 text-primary shrink-0" />
-                <a href="tel:+2348012345678" className="hover:text-white transition-colors">
+                <a
+                  href="tel:+2348012345678"
+                  className="hover:text-white transition-colors"
+                >
                   +234 801 234 5678
                 </a>
               </div>
               <div className="flex items-center gap-2.5">
                 <Mail className="h-4 w-4 text-primary shrink-0" />
-                <a href="mailto:support@aefng.com" className="hover:text-white transition-colors">
+                <a
+                  href="mailto:support@aefng.com"
+                  className="hover:text-white transition-colors"
+                >
                   support@aefng.com
                 </a>
               </div>
@@ -197,7 +221,8 @@ export default function PublicFooter() {
         <div className="mt-10 pt-6 border-t border-slate-800/80 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
             <p>
-              &copy; {new Date().getFullYear()} Adele Empowerment Foundation. All rights reserved.
+              &copy; {new Date().getFullYear()} Adele Empowerment Foundation.
+              All rights reserved.
             </p>
             <span className="hidden sm:inline text-slate-700">•</span>
             <p className="text-[11px] text-slate-500">
@@ -213,14 +238,22 @@ export default function PublicFooter() {
             </p>
           </div>
           <div className="flex items-center gap-4 text-[11px]">
-            <Link href="/contact" className="hover:text-white transition-colors">
+            <Link
+              href="/contact"
+              className="hover:text-white transition-colors"
+            >
               Privacy Policy
             </Link>
-            <Link href="/contact" className="hover:text-white transition-colors">
+            <Link
+              href="/contact"
+              className="hover:text-white transition-colors"
+            >
               Terms of Training
             </Link>
             <div className="flex items-center gap-2 pl-3 border-l border-slate-800">
-              <span className="text-[10px] text-slate-500 font-medium">Theme:</span>
+              <span className="text-[10px] text-slate-500 font-medium">
+                Theme:
+              </span>
               <ThemeToggle />
             </div>
           </div>

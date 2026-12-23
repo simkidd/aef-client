@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useMemo } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Eye, Plus, RefreshCw, Award, Mail, LayoutGrid, KeyRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -19,8 +20,31 @@ import { useDebounce } from "@/hooks";
 import { Certificate, CertificateTemplateKey } from "@/interfaces/certificate.interface";
 
 const ITEMS_PER_PAGE = 10;
+const VALID_TABS = ["registry", "bulk-email", "past-trainees", "templates"] as const;
+type CertificateTab = (typeof VALID_TABS)[number];
 
 export const CertificatesRegistryView: React.FC = () => {
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const tabParam = searchParams.get("tab") as CertificateTab | null;
+  const activeTab: CertificateTab =
+    tabParam && VALID_TABS.includes(tabParam) ? tabParam : "registry";
+
+  const handleTabChange = (value: string) => {
+    const nextTab = VALID_TABS.includes(value as CertificateTab)
+      ? (value as CertificateTab)
+      : "registry";
+    const params = new URLSearchParams(searchParams.toString());
+    if (nextTab === "registry") {
+      params.delete("tab");
+    } else {
+      params.set("tab", nextTab);
+    }
+    const qs = params.toString();
+    router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+  };
+
   const [page, setPage] = useState(1);
   const [searchQuery, setSearchQuery] = useState("");
   const debouncedSearch = useDebounce(searchQuery, 300);
@@ -138,7 +162,7 @@ export const CertificatesRegistryView: React.FC = () => {
       </div>
 
       {/* Tabs: Issued Registry vs Bulk Email via Excel vs Certificate Portal vs Templates */}
-      <Tabs defaultValue="registry" className="space-y-6">
+      <Tabs value={activeTab} onValueChange={handleTabChange} className="space-y-6">
         <div className="w-full overflow-x-auto pb-1">
           <TabsList className="w-max sm:w-fit">
             <TabsTrigger value="registry" className="gap-1.5 shrink-0">

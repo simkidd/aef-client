@@ -101,7 +101,12 @@ export function proxy(request: NextRequest) {
       return NextResponse.redirect(new URL("/login", request.url));
     }
 
-    if (pathname.startsWith("/admin") || pathname.startsWith("/terminal")) {
+    if (pathname === "/admin" || pathname.startsWith("/admin/")) {
+      const stripped = pathname.replace(/^\/admin/, "") || "/";
+      return NextResponse.redirect(new URL(stripped, request.url));
+    }
+
+    if (pathname.startsWith("/terminal")) {
       return NextResponse.next();
     }
 
@@ -149,8 +154,9 @@ export function proxy(request: NextRequest) {
       return NextResponse.redirect(new URL("/login", request.url));
     }
 
-    if (pathname.startsWith("/portal")) {
-      return NextResponse.next();
+    if (pathname === "/portal" || pathname.startsWith("/portal/")) {
+      const stripped = pathname.replace(/^\/portal/, "") || "/";
+      return NextResponse.redirect(new URL(stripped, request.url));
     }
 
     const url = request.nextUrl.clone();

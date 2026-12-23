@@ -30,7 +30,7 @@ import {
   NavItem,
   NavGroup,
 } from "@/config/admin-navigation.config";
-import { cn } from "@/lib/utils";
+import { cn, toSubdomainHref } from "@/lib/utils";
 
 const NAV_GROUPS = ADMIN_NAV_GROUPS;
 const ALL_HREFS = NAV_GROUPS.flatMap((g) => g.items.map((i) => i.href));
@@ -60,33 +60,48 @@ export function AdminSidebar() {
     }
   };
 
+  const isAdminSubdomain =
+    mounted &&
+    typeof window !== "undefined" &&
+    window.location.hostname.toLowerCase().startsWith("admin.");
+
+  const toAdminHref = (href: string) =>
+    toSubdomainHref(href, "/admin", isAdminSubdomain);
+
+  const normalizedPath =
+    pathname === "/"
+      ? "/admin"
+      : pathname.startsWith("/admin") || pathname.startsWith("/terminal")
+        ? pathname
+        : `/admin${pathname}`;
+
   const isItemActive = (href: string) => {
-    if (pathname === href) return true;
+    if (normalizedPath === href) return true;
     if (href === "/admin") return false;
 
     // Map legacy subpaths to consolidated hub items
     if (
       href === "/admin/training/attendance" &&
-      pathname.startsWith("/admin/training/biometrics")
+      normalizedPath.startsWith("/admin/training/biometrics")
     ) {
       return true;
     }
     if (
       href === "/admin/beneficiaries" &&
-      pathname.startsWith("/admin/beneficiaries/")
+      normalizedPath.startsWith("/admin/beneficiaries/")
     ) {
       return true;
     }
-    if (href === "/admin/programs" && pathname.startsWith("/admin/programs/")) {
+    if (href === "/admin/programs" && normalizedPath.startsWith("/admin/programs/")) {
       return true;
     }
 
-    if (pathname.startsWith(href + "/")) {
+    if (normalizedPath.startsWith(href + "/")) {
       const hasMoreSpecificMatch = ALL_HREFS.some(
         (otherHref) =>
           otherHref !== href &&
           otherHref.length > href.length &&
-          (pathname === otherHref || pathname.startsWith(otherHref + "/")),
+          (normalizedPath === otherHref || normalizedPath.startsWith(otherHref + "/")),
       );
       return !hasMoreSpecificMatch;
     }
@@ -102,7 +117,7 @@ export function AdminSidebar() {
       {/* Brand Header */}
       <SidebarHeader className="p-4 border-b border-slate-100 dark:border-slate-900">
         <Link
-          href="/admin"
+          href={toAdminHref("/admin")}
           onClick={closeMobileSidebar}
           className="flex items-center gap-3 group"
         >
@@ -179,7 +194,7 @@ export function AdminSidebar() {
                             <SidebarMenuButton
                               render={
                                 <Link
-                                  href={item.href}
+                                  href={toAdminHref(item.href)}
                                   onClick={closeMobileSidebar}
                                 />
                               }

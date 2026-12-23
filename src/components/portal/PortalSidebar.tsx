@@ -28,14 +28,12 @@ import {
   SidebarGroupContent,
   useSidebar,
 } from "../ui/sidebar";
+import { toSubdomainHref } from "@/lib/utils";
 import { Skeleton } from "../ui/skeleton";
 import { ConfirmationModal } from "../common/ConfirmationModal";
 import { useAuthStore } from "@/stores/auth.store";
 import { useLogout } from "@/hooks/useLogout";
-import {
-  useMyTrainingJourneyQuery,
-  useMyCertificatesQuery,
-} from "@/hooks";
+import { useMyTrainingJourneyQuery, useMyCertificatesQuery } from "@/hooks";
 
 export function PortalSidebar() {
   const pathname = usePathname();
@@ -49,12 +47,13 @@ export function PortalSidebar() {
   const { data: certificates } = useMyCertificatesQuery();
 
   const isEnrolledOrTrained = Boolean(
-    trainingData?.active || (trainingData?.history && trainingData.history.length > 0)
+    trainingData?.active ||
+    (trainingData?.history && trainingData.history.length > 0),
   );
 
   const hasCertificates = Boolean(
     (Array.isArray(certificates) && certificates.length > 0) ||
-    (trainingData?.history && trainingData.history.length > 0)
+    (trainingData?.history && trainingData.history.length > 0),
   );
 
   const {
@@ -69,6 +68,14 @@ export function PortalSidebar() {
     setMounted(true);
   }, []);
 
+  const isPortalSubdomain =
+    mounted &&
+    typeof window !== "undefined" &&
+    window.location.hostname.toLowerCase().startsWith("portal.");
+
+  const toPortalHref = (href: string) =>
+    toSubdomainHref(href, "/portal", isPortalSubdomain);
+
   const closeMobileSidebar = () => {
     if (isMobile) {
       setOpenMobile(false);
@@ -79,18 +86,34 @@ export function PortalSidebar() {
     const items = [
       { label: "Dashboard", href: "/portal", icon: Compass },
       { label: "Browse Programs", href: "/portal/programs", icon: Sparkles },
-      { label: "My Applications", href: "/portal/applications", icon: FileText },
+      {
+        label: "My Applications",
+        href: "/portal/applications",
+        icon: FileText,
+      },
     ];
 
     // Unlock Live Training & Timetable when enrolled in a cohort
     if (isEnrolledOrTrained) {
-      items.push({ label: "Live Training", href: "/portal/training", icon: GraduationCap });
-      items.push({ label: "Timetable", href: "/portal/timetable", icon: Clock });
+      items.push({
+        label: "Live Training",
+        href: "/portal/training",
+        icon: GraduationCap,
+      });
+      items.push({
+        label: "Timetable",
+        href: "/portal/timetable",
+        icon: Clock,
+      });
     }
 
     // Unlock Certificates once completed/awarded
     if (hasCertificates) {
-      items.push({ label: "Certificates", href: "/portal/certificates", icon: Award });
+      items.push({
+        label: "Certificates",
+        href: "/portal/certificates",
+        icon: Award,
+      });
     }
 
     // Always available
@@ -108,7 +131,7 @@ export function PortalSidebar() {
       {/* Brand Header */}
       <SidebarHeader className="p-4 border-b border-slate-100 dark:border-slate-900">
         <Link
-          href="/portal"
+          href={toPortalHref("/portal")}
           onClick={closeMobileSidebar}
           className="flex items-center gap-3 group"
         >
@@ -143,7 +166,10 @@ export function PortalSidebar() {
               <SidebarMenuItem key={item.href}>
                 <SidebarMenuButton
                   render={
-                    <Link href={item.href} onClick={closeMobileSidebar} />
+                    <Link
+                      href={toPortalHref(item.href)}
+                      onClick={closeMobileSidebar}
+                    />
                   }
                   isActive={isActive}
                   tooltip={item.label}

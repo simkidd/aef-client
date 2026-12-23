@@ -142,21 +142,20 @@ export const PastTraineesPortalView: React.FC = () => {
     null
   );
   const [isDeleting, setIsDeleting] = useState(false);
+  const [emailConfirm, setEmailConfirm] = useState<
+    | { type: "import"; count: number }
+    | { type: "bulk"; ids: string[]; label: string }
+    | null
+  >(null);
   const [lastImportResults, setLastImportResults] = useState<
     PastTraineeImportResult[]
   >([]);
 
   useEffect(() => {
     if (typeof window !== "undefined") {
-      const { protocol, host, origin } = window.location;
-      if (host.toLowerCase().startsWith("admin.")) {
-        const certHost = host.replace(/^admin\./i, "certificates.");
-        setPortalUrl(`${protocol}//${certHost}/login`);
-      } else if (host.toLowerCase().startsWith("certificates.")) {
-        setPortalUrl(`${origin}/login`);
-      } else {
-        setPortalUrl(`${origin}/certificate-portal/login`);
-      }
+      const { protocol, host } = window.location;
+      const baseHost = host.replace(/^(www|admin|portal|certificates)\./i, "");
+      setPortalUrl(`${protocol}//certificates.${baseHost}/login`);
     }
   }, []);
 
@@ -501,9 +500,7 @@ export const PastTraineesPortalView: React.FC = () => {
             <Button
               variant="outline"
               size="sm"
-              onClick={() =>
-                window.open("/certificate-portal/login", "_blank", "noreferrer")
-              }
+              onClick={() => window.open(portalUrl, "_blank", "noreferrer")}
             >
               <ExternalLink className="h-4 w-4 mr-1.5" />
               Open Portal
@@ -588,7 +585,7 @@ export const PastTraineesPortalView: React.FC = () => {
             {/* Single Trainee Quick Add */}
             <form
               onSubmit={handleAddSingle}
-              className="grid grid-cols-1 sm:grid-cols-4 gap-2 pt-3 border-t border-border"
+              className="grid grid-cols-1 sm:grid-cols-[1fr_1fr_1fr_auto] gap-2 pt-3 border-t border-border"
             >
               <Input
                 placeholder="Full Name"
@@ -606,9 +603,15 @@ export const PastTraineesPortalView: React.FC = () => {
                 value={singleSkill}
                 onChange={(e) => setSingleSkill(e.target.value)}
               />
-              <Button type="submit" variant="outline">
-                <UserPlus className="h-4 w-4 mr-1.5" />
-                Add Row
+              <Button
+                type="submit"
+                variant="outline"
+                size="icon"
+                title="Add Row"
+                aria-label="Add Row"
+                className="w-full sm:w-9"
+              >
+                <UserPlus className="h-4 w-4" />
               </Button>
             </form>
 
@@ -812,7 +815,9 @@ export const PastTraineesPortalView: React.FC = () => {
               <Button
                 className="w-full"
                 disabled={stagedRows.length === 0 || isSubmittingImport}
-                onClick={() => handleImport(true)}
+                onClick={() =>
+                  setEmailConfirm({ type: "import", count: stagedRows.length })
+                }
               >
                 {isSubmittingImport ? (
                   <Loader2 className="h-4 w-4 mr-2 animate-spin" />
@@ -907,7 +912,11 @@ export const PastTraineesPortalView: React.FC = () => {
                 size="sm"
                 disabled={selectedIds.size === 0 || isSendingBulk}
                 onClick={() =>
-                  handleSendSelectedCredentials(Array.from(selectedIds))
+                  setEmailConfirm({
+                    type: "bulk",
+                    ids: Array.from(selectedIds),
+                    label: `${selectedIds.size} selected trainee${selectedIds.size === 1 ? "" : "s"}`,
+                  })
                 }
                 className="flex-1 sm:flex-none"
               >
@@ -1016,7 +1025,11 @@ export const PastTraineesPortalView: React.FC = () => {
                           size="sm"
                           disabled={isSendingBulk}
                           onClick={() =>
-                            handleSendSelectedCredentials([rec._id])
+                            setEmailConfirm({
+                              type: "bulk",
+                              ids: [rec._id],
+                              label: `${rec.fullName} (${rec.email})`,
+                            })
                           }
                           title="Send / Resend Login Credentials Email"
                         >
@@ -1081,6 +1094,78 @@ export const PastTraineesPortalView: React.FC = () => {
                 </>
               ) : (
                 "Delete Account"
+              )}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Send Email Confirmation Dialog */}
+      <Dialog
+        open={Boolean(emailConfirm)}
+        onOpenChange={(open) => {
+          if (!open && !isSubmittingImport && !isSendingBulk) {
+            setEmailConfirm(null);
+          }
+        }}
+      >
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Send Login Credentials Emails?</DialogTitle>
+            <DialogDescription>
+              {emailConfirm?.type === "import" ? (
+                <>
+                  This will create/update{" "}
+                  <span className="font-semibold text-foreground">
+                    {emailConfirm.count} trainee account
+                    {emailConfirm.count === 1 ? "" : "s"}
+                  </span>
+                  , generate passwords, and immediately email their login
+                  credentials with the portal link ({portalUrl}).
+                </>
+              ) : (
+                <>
+                  This will generate a fresh password and send a login
+                  credentials email to{" "}
+                  <span className="font-semibold text-foreground">
+                    {emailConfirm?.label}
+                  </span>
+                  .
+                </>
+              )}
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => setEmailConfirm(null)}
+              disabled={isSubmittingImport || isSendingBulk}
+            >
+              Cancel
+            </Button>
+            <Button
+              disabled={isSubmittingImport || isSendingBulk}
+              onClick={async () => {
+                const pending = emailConfirm;
+                if (!pending) return;
+                if (pending.type === "import") {
+                  await handleImport(true);
+                } else {
+                  await handleSendSelectedCredentials(pending.ids);
+                }
+                setEmailConfirm(null);
+              }}
+            >
+              {isSubmittingImport || isSendingBulk ? (
+                <>
+                  <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                  Sending...
+                </>
+              ) : (
+                <>
+                  <Send className="h-4 w-4 mr-2" />
+                  Confirm &amp; Send
+                </>
               )}
             </Button>
           </DialogFooter>
