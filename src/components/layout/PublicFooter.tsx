@@ -167,6 +167,14 @@ export default function PublicFooter() {
               </li>
               <li>
                 <Link
+                  href="/verify"
+                  className="hover:text-primary transition-colors"
+                >
+                  Verify Certificate
+                </Link>
+              </li>
+              <li>
+                <Link
                   href="/contact"
                   className="hover:text-primary transition-colors"
                 >
