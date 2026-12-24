@@ -53,12 +53,10 @@ export default function CertificatePortalLoginPage() {
         description: `Welcome, ${trainee.fullName}`,
         type: "success",
       });
-      if (
-  window.location.hostname.toLowerCase().startsWith("certificates.")
-) {
-  window.location.replace("/");
-} else {
-  window.location.replace("/certificate-portal");
+      if (window.location.hostname.toLowerCase().startsWith("certificates.")) {
+        window.location.replace("/");
+      } else {
+        window.location.replace("/certificate-portal");
       }
     } catch (err: any) {
       const msg =
@@ -81,12 +79,14 @@ export default function CertificatePortalLoginPage() {
         <Link
           href="/"
           title="Return to Foundation Home"
-          className="inline-flex items-center gap-2.5 group"
+          className="inline-flex items-center gap-2.5"
         >
-          <Logo className="h-9 w-auto group-hover:scale-105 transition-transform" />
+          <div className="p-2 rounded-2xl bg-white shadow-lg flex items-center justify-center">
+            <Logo className="h-8 w-auto" />
+          </div>
           <div className="text-left">
             <p className="text-xs font-bold tracking-tight text-foreground leading-none">
-              ADELE FOUNDATION
+              ADELE EMPOWERMENT FOUNDATION
             </p>
             <p className="text-[10px] text-muted-foreground font-medium mt-0.5">
               Certificate Portal
@@ -185,7 +185,7 @@ export default function CertificatePortalLoginPage() {
                 </>
               ) : (
                 <>
-                  Sign In to View Certificate
+                  Sign In
                   <ArrowRight className="h-4 w-4 ml-2" />
                 </>
               )}

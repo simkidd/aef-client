@@ -4,7 +4,7 @@ import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
-import { LogOut } from "lucide-react";
+import { LogOut, MoreHorizontal, User, Lock } from "lucide-react";
 import {
   Sidebar,
   SidebarContent,
@@ -20,7 +20,7 @@ import {
   useSidebar,
 } from "../ui/sidebar";
 import { Skeleton } from "../ui/skeleton";
-import { Button } from "../ui/button";
+import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
 import { ConfirmationModal } from "../common/ConfirmationModal";
 import { useAuthStore } from "@/stores/auth.store";
 import { useLogout } from "@/hooks/useLogout";
@@ -41,6 +41,7 @@ export function AdminSidebar() {
   const { isMobile, setOpenMobile } = useSidebar();
   const { user, hasPermission } = useAuthStore();
   const [mounted, setMounted] = useState(false);
+  const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
 
   const {
     isOpen: isLogoutOpen,
@@ -234,7 +235,7 @@ export function AdminSidebar() {
             })}
       </SidebarContent>
 
-      {/* Sidebar Footer: User Card */}
+      {/* Sidebar Footer: User Card & Actions Popover */}
       <SidebarFooter className="p-3 border-t border-slate-100 dark:border-slate-900">
         {!mounted || !user ? (
           <div className="flex items-center justify-between gap-2 p-2 rounded-xl bg-slate-50 dark:bg-slate-900/60">
@@ -249,7 +250,11 @@ export function AdminSidebar() {
           </div>
         ) : (
           <div className="flex items-center justify-between gap-2 p-2 rounded-xl bg-slate-50 dark:bg-slate-900/60">
-            <div className="flex items-center gap-2.5 min-w-0">
+            <Link
+              href={toAdminHref("/admin/profile")}
+              onClick={closeMobileSidebar}
+              className="flex items-center gap-2.5 min-w-0 flex-1 hover:opacity-90 transition-opacity"
+            >
               <div className="h-9 w-9 rounded-xl bg-primary text-primary-foreground flex items-center justify-center font-bold text-xs shrink-0 shadow-xs">
                 {user?.firstName?.[0] || "A"}
               </div>
@@ -261,18 +266,70 @@ export function AdminSidebar() {
                   {user?.roles?.[0] || "Administrator"}
                 </span>
               </div>
-            </div>
+            </Link>
 
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={openLogoutModal}
-              title="Log Out"
-              className="h-8 w-8 text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30 shrink-0 rounded-lg"
-            >
-              <LogOut className="h-4 w-4" />
-              <span className="sr-only">Log Out</span>
-            </Button>
+            <Popover open={isUserMenuOpen} onOpenChange={setIsUserMenuOpen}>
+              <PopoverTrigger
+                type="button"
+                aria-label="Account options"
+                title="Account options"
+                className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/70 dark:hover:text-slate-200 dark:hover:bg-slate-800 transition-colors cursor-pointer shrink-0"
+              >
+                <MoreHorizontal className="h-4 w-4" />
+              </PopoverTrigger>
+              <PopoverContent
+                side="top"
+                align="end"
+                sideOffset={8}
+                className="w-56 p-1.5 rounded-xl border border-slate-200 bg-white shadow-lg dark:border-slate-800 dark:bg-slate-950"
+              >
+                <div className="px-2.5 py-2 border-b border-slate-100 dark:border-slate-800 mb-1">
+                  <p className="text-xs font-bold text-slate-900 dark:text-slate-100 truncate">
+                    {user ? `${user.firstName} ${user.lastName}` : "Staff Member"}
+                  </p>
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                    {user?.email || user?.roles?.[0] || "Administrator"}
+                  </p>
+                </div>
+
+                <Link
+                  href={toAdminHref("/admin/profile")}
+                  onClick={() => {
+                    setIsUserMenuOpen(false);
+                    closeMobileSidebar();
+                  }}
+                  className="flex items-center gap-2.5 w-full px-2.5 py-2 rounded-lg text-xs font-medium text-slate-700 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-300 dark:hover:text-slate-100 dark:hover:bg-slate-800/70 transition-colors"
+                >
+                  <User className="h-4 w-4 text-slate-400" />
+                  <span>My Profile</span>
+                </Link>
+
+                <Link
+                  href={toAdminHref("/admin/profile?tab=security")}
+                  onClick={() => {
+                    setIsUserMenuOpen(false);
+                    closeMobileSidebar();
+                  }}
+                  className="flex items-center gap-2.5 w-full px-2.5 py-2 rounded-lg text-xs font-medium text-slate-700 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-300 dark:hover:text-slate-100 dark:hover:bg-slate-800/70 transition-colors"
+                >
+                  <Lock className="h-4 w-4 text-slate-400" />
+                  <span>Security & Password</span>
+                </Link>
+
+                <div className="my-1 h-px bg-slate-100 dark:bg-slate-800" />
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsUserMenuOpen(false);
+                    openLogoutModal();
+                  }}
+                  className="flex items-center gap-2.5 w-full px-2.5 py-2 rounded-lg text-xs font-medium text-rose-600 hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-950/30 transition-colors cursor-pointer"
+                >
+                  <LogOut className="h-4 w-4" />
+                  <span>Sign Out</span>
+                </button>
+              </PopoverContent>
+            </Popover>
           </div>
         )}
       </SidebarFooter>

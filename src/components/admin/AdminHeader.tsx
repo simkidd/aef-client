@@ -42,6 +42,9 @@ export function AdminHeader() {
 
   // Derive current group & page label for breadcrumb
   const currentLocation = useMemo(() => {
+    if (normalizedPath === "/admin/profile") {
+      return { group: "Account", label: "My Profile", href: "/admin/profile" };
+    }
     let bestMatch: { group: string; label: string; href: string } | null = null;
     for (const group of ADMIN_NAV_GROUPS) {
       for (const item of group.items) {

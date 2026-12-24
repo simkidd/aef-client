@@ -1,9 +1,7 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
-import Link from "next/link";
+import React from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { toSubdomainHref } from "@/lib/utils";
 import {
   Compass,
   Sparkles,
@@ -24,19 +22,6 @@ export function PortalHeader() {
   const pathname = usePathname();
   const router = useRouter();
   const { user } = useAuthStore();
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  const isPortalSubdomain =
-    mounted &&
-    typeof window !== "undefined" &&
-    window.location.hostname.toLowerCase().startsWith("portal.");
-
-  const toPortalHref = (href: string) =>
-    toSubdomainHref(href, "/portal", isPortalSubdomain);
 
   const normalizedPath =
     pathname === "/"
@@ -103,7 +88,7 @@ export function PortalHeader() {
         </div>
       </div>
 
-      {/* Right: Staff Switch, Notifications, Theme Toggle, User Profile */}
+      {/* Right: Staff Switch, Notifications, Theme Toggle */}
       <div className="flex items-center gap-2 sm:gap-3">
         {user?.isStaff && (
           <Button
@@ -122,24 +107,6 @@ export function PortalHeader() {
 
         {/* Theme Toggle */}
         <ThemeToggle />
-
-        {/* User Pill / Profile Shortcut */}
-        <Link
-          href={toPortalHref("/portal/profile")}
-          className="flex items-center gap-2 pl-2 border-l border-slate-200 dark:border-slate-800 hover:opacity-90 transition-opacity"
-        >
-          <div className="hidden sm:flex flex-col text-right">
-            <span className="text-xs font-bold text-slate-900 dark:text-slate-100 leading-tight">
-              {user?.firstName} {user?.lastName}
-            </span>
-            <span className="text-[10px] font-medium text-slate-500 dark:text-slate-400 leading-tight">
-              {user?.email || "Beneficiary"}
-            </span>
-          </div>
-          <div className="h-8 w-8 rounded-xl bg-linear-to-br from-emerald-600 to-emerald-800 text-white flex items-center justify-center font-bold text-xs shadow-xs">
-            {user?.firstName?.[0] || "B"}
-          </div>
-        </Link>
       </div>
     </header>
   );
