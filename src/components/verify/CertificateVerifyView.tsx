@@ -166,7 +166,12 @@ export default function CertificateVerifyView({
                 </CardTitle>
                 <CardDescription>{error}</CardDescription>
               </CardHeader>
-              <CardFooter className="justify-center pb-6">
+              <CardFooter className="justify-center gap-2 pb-6">
+                <Link href="/verify">
+                  <Button variant="default" size="sm">
+                    Verify Another Code
+                  </Button>
+                </Link>
                 <Button
                   onClick={() => window.location.reload()}
                   variant="outline"
