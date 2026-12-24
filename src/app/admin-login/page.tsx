@@ -23,7 +23,7 @@ export default function AdminLoginPage() {
           <Logo className="h-9 w-auto group-hover:scale-105 transition-transform" />
           <div className="text-left">
             <p className="text-xs font-bold tracking-tight text-foreground leading-none">
-              ADELE FOUNDATION
+              ADELE EMPOWERMENT FOUNDATION
             </p>
             <p className="text-[10px] text-muted-foreground font-medium mt-0.5">
               Admin Console

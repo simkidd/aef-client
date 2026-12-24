@@ -86,7 +86,9 @@ type PersonalFormData = z.infer<typeof personalSchema>;
 const contactSchema = z.object({
   phone: z.string().min(10, "Phone number must be at least 10 digits"),
   alternatePhone: z.string().optional(),
-  address: z.string().min(5, "Residential address must be at least 5 characters"),
+  address: z
+    .string()
+    .min(5, "Residential address must be at least 5 characters"),
   stateOfResidence: z.string().min(2, "State of residence is required"),
   lgaOfResidence: z.string().min(2, "LGA of residence is required"),
 });
@@ -96,7 +98,9 @@ type ContactFormData = z.infer<typeof contactSchema>;
 const emergencySchema = z.object({
   emergencyName: z.string().min(2, "Emergency contact name is required"),
   emergencyRelationship: z.string().min(2, "Relationship is required"),
-  emergencyPhone: z.string().min(10, "Emergency contact phone must be at least 10 digits"),
+  emergencyPhone: z
+    .string()
+    .min(10, "Emergency contact phone must be at least 10 digits"),
 });
 
 type EmergencyFormData = z.infer<typeof emergencySchema>;
@@ -104,7 +108,9 @@ type EmergencyFormData = z.infer<typeof emergencySchema>;
 const passwordSchema = z
   .object({
     currentPassword: z.string().min(1, "Current password is required"),
-    newPassword: z.string().min(8, "New password must be at least 8 characters"),
+    newPassword: z
+      .string()
+      .min(8, "New password must be at least 8 characters"),
     confirmPassword: z.string().min(1, "Please confirm your new password"),
   })
   .refine((data) => data.newPassword === data.confirmPassword, {
@@ -148,7 +154,9 @@ const ID_TYPES = [
 export function PortalProfileView() {
   const { user } = useAuthStore();
   const { data: meData, refetch } = useCurrentUserQuery();
-  const profile = (meData as any)?.beneficiaryProfile as BeneficiaryProfile | undefined;
+  const profile = (meData as any)?.beneficiaryProfile as
+    | BeneficiaryProfile
+    | undefined;
 
   const updateProfileMutation = useUpdateProfileMutation();
   const changePasswordMutation = useChangePasswordMutation();
@@ -161,7 +169,9 @@ export function PortalProfileView() {
   const [isUploadingPassport, setIsUploadingPassport] = useState(false);
   const passportInputRef = React.useRef<HTMLInputElement>(null);
 
-  const handlePassportUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handlePassportUpload = async (
+    e: React.ChangeEvent<HTMLInputElement>,
+  ) => {
     const file = e.target.files?.[0];
     if (!file) return;
     setIsUploadingPassport(true);
@@ -176,7 +186,10 @@ export function PortalProfileView() {
     } catch (err: any) {
       toast.add({
         title: "Upload Failed",
-        description: err?.response?.data?.message || err?.message || "Could not upload passport photograph.",
+        description:
+          err?.response?.data?.message ||
+          err?.message ||
+          "Could not upload passport photograph.",
         type: "error",
       });
     } finally {
@@ -190,7 +203,10 @@ export function PortalProfileView() {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
   // Profile completion status
-  const profileCompletion = useMemo(() => isProfileComplete(profile), [profile]);
+  const profileCompletion = useMemo(
+    () => isProfileComplete(profile),
+    [profile],
+  );
 
   // Copy Beneficiary Code
   const handleCopyCode = () => {
@@ -249,22 +265,33 @@ export function PortalProfileView() {
   // Populate form fields on query resolve
   useEffect(() => {
     if (profile || meData || user) {
-      const rawDob = profile?.dateOfBirth ? new Date(profile.dateOfBirth) : null;
+      const rawDob = profile?.dateOfBirth
+        ? new Date(profile.dateOfBirth)
+        : null;
       const formattedDob =
         rawDob && !isNaN(rawDob.getTime())
           ? rawDob.toISOString().split("T")[0]
           : "";
 
       resetPersonal({
-        firstName: profile?.firstName || (meData as any)?.firstName || user?.firstName || "",
-        lastName: profile?.lastName || (meData as any)?.lastName || user?.lastName || "",
+        firstName:
+          profile?.firstName ||
+          (meData as any)?.firstName ||
+          user?.firstName ||
+          "",
+        lastName:
+          profile?.lastName ||
+          (meData as any)?.lastName ||
+          user?.lastName ||
+          "",
         gender: profile?.gender || "",
         dateOfBirth: formattedDob,
         stateOfOrigin: profile?.stateOfOrigin || "",
         lgaOfOrigin: profile?.lgaOfOrigin || "",
         highestEducation: profile?.highestEducation || "",
         employmentStatus: profile?.employmentStatus || "",
-        identificationType: profile?.identificationType || "National Identity Number (NIN)",
+        identificationType:
+          profile?.identificationType || "National Identity Number (NIN)",
         identificationNumber: profile?.identificationNumber || "",
       });
 
@@ -301,7 +328,8 @@ export function PortalProfileView() {
       });
       toast.add({
         title: "Personal Details Saved",
-        description: "Your demographic and personal information have been updated.",
+        description:
+          "Your demographic and personal information have been updated.",
         type: "success",
       });
       refetch();
@@ -309,7 +337,9 @@ export function PortalProfileView() {
       toast.add({
         title: "Update Failed",
         description:
-          err?.response?.data?.message || err?.message || "Failed to update personal details.",
+          err?.response?.data?.message ||
+          err?.message ||
+          "Failed to update personal details.",
         type: "error",
       });
     }
@@ -326,7 +356,8 @@ export function PortalProfileView() {
       });
       toast.add({
         title: "Contact Details Saved",
-        description: "Your residential address and active phone numbers have been updated.",
+        description:
+          "Your residential address and active phone numbers have been updated.",
         type: "success",
       });
       refetch();
@@ -334,7 +365,9 @@ export function PortalProfileView() {
       toast.add({
         title: "Update Failed",
         description:
-          err?.response?.data?.message || err?.message || "Failed to update contact details.",
+          err?.response?.data?.message ||
+          err?.message ||
+          "Failed to update contact details.",
         type: "error",
       });
     }
@@ -351,7 +384,8 @@ export function PortalProfileView() {
       });
       toast.add({
         title: "Emergency Contact Saved",
-        description: "Next of kin emergency contact details have been safely registered.",
+        description:
+          "Next of kin emergency contact details have been safely registered.",
         type: "success",
       });
       refetch();
@@ -359,7 +393,9 @@ export function PortalProfileView() {
       toast.add({
         title: "Update Failed",
         description:
-          err?.response?.data?.message || err?.message || "Failed to update emergency contact.",
+          err?.response?.data?.message ||
+          err?.message ||
+          "Failed to update emergency contact.",
         type: "error",
       });
     }
@@ -381,7 +417,9 @@ export function PortalProfileView() {
       toast.add({
         title: "Password Change Failed",
         description:
-          err?.response?.data?.message || err?.message || "Failed to update password. Verify current password.",
+          err?.response?.data?.message ||
+          err?.message ||
+          "Failed to update password. Verify current password.",
         type: "error",
       });
     }
@@ -400,7 +438,8 @@ export function PortalProfileView() {
             Trainee Profile & Settings
           </h1>
           <p className="text-xs text-muted-foreground mt-1">
-            Manage your digital trainee identity, personal records, and login security credentials.
+            Manage your digital trainee identity, personal records, and login
+            security credentials.
           </p>
         </div>
       </div>
@@ -470,7 +509,9 @@ export function PortalProfileView() {
                   title="Click to copy your Beneficiary ID"
                 >
                   <span className="text-muted-foreground">ID:</span>
-                  <span className="font-semibold text-primary">{beneficiaryCode}</span>
+                  <span className="font-semibold text-primary">
+                    {beneficiaryCode}
+                  </span>
                   {copiedCode ? (
                     <Check className="h-3.5 w-3.5 text-emerald-500" />
                   ) : (
@@ -508,7 +549,9 @@ export function PortalProfileView() {
                     <MapPin className="h-3.5 w-3.5 text-primary shrink-0" />
                     <span>
                       {profile.stateOfResidence}
-                      {profile.lgaOfResidence ? `, ${profile.lgaOfResidence}` : ""}
+                      {profile.lgaOfResidence
+                        ? `, ${profile.lgaOfResidence}`
+                        : ""}
                     </span>
                   </div>
                 )}
@@ -610,12 +653,16 @@ export function PortalProfileView() {
                 Personal Information
               </CardTitle>
               <CardDescription className="text-xs text-muted-foreground">
-                Official information used for accreditation, certificate issuance, and skill program records.
+                Official information used for accreditation, certificate
+                issuance, and skill program records.
               </CardDescription>
             </CardHeader>
 
             <CardContent className="p-6">
-              <form onSubmit={handlePersonalSubmit(onSavePersonal)} className="space-y-6">
+              <form
+                onSubmit={handlePersonalSubmit(onSavePersonal)}
+                className="space-y-6"
+              >
                 {/* Names */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="space-y-1.5">
@@ -636,7 +683,8 @@ export function PortalProfileView() {
 
                   <div className="space-y-1.5">
                     <Label className="text-xs font-semibold text-foreground">
-                      Last Name / Surname <span className="text-destructive">*</span>
+                      Last Name / Surname{" "}
+                      <span className="text-destructive">*</span>
                     </Label>
                     <Input
                       {...registerPersonal("lastName")}
@@ -665,7 +713,7 @@ export function PortalProfileView() {
                           value={field.value}
                           onValueChange={(val) => field.onChange(val || "")}
                         >
-                          <SelectTrigger className="w-full text-xs h-9">
+                          <SelectTrigger className="w-full h-9 min-h-9 data-[size=default]:h-9 bg-background/50 border-input rounded-lg text-xs sm:text-sm px-3 focus-visible:ring-2 focus-visible:ring-primary shadow-2xs cursor-pointer">
                             <SelectValue placeholder="Select gender..." />
                           </SelectTrigger>
                           <SelectContent className="text-xs">
@@ -706,7 +754,8 @@ export function PortalProfileView() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="space-y-1.5">
                     <Label className="text-xs font-semibold text-foreground">
-                      State of Origin <span className="text-destructive">*</span>
+                      State of Origin{" "}
+                      <span className="text-destructive">*</span>
                     </Label>
                     <Input
                       {...registerPersonal("stateOfOrigin")}
@@ -741,7 +790,8 @@ export function PortalProfileView() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="space-y-1.5">
                     <Label className="text-xs font-semibold text-foreground">
-                      Highest Education Qualification <span className="text-destructive">*</span>
+                      Highest Education Qualification{" "}
+                      <span className="text-destructive">*</span>
                     </Label>
                     <Controller
                       control={controlPersonal}
@@ -751,7 +801,7 @@ export function PortalProfileView() {
                           value={field.value}
                           onValueChange={(val) => field.onChange(val || "")}
                         >
-                          <SelectTrigger className="w-full text-xs h-9">
+                          <SelectTrigger className="w-full h-9 min-h-9 data-[size=default]:h-9 bg-background/50 border-input rounded-lg text-xs sm:text-sm px-3 focus-visible:ring-2 focus-visible:ring-primary shadow-2xs cursor-pointer">
                             <SelectValue placeholder="Select qualification level..." />
                           </SelectTrigger>
                           <SelectContent className="text-xs">
@@ -773,7 +823,8 @@ export function PortalProfileView() {
 
                   <div className="space-y-1.5">
                     <Label className="text-xs font-semibold text-foreground">
-                      Current Employment Status <span className="text-destructive">*</span>
+                      Current Employment Status{" "}
+                      <span className="text-destructive">*</span>
                     </Label>
                     <Controller
                       control={controlPersonal}
@@ -783,7 +834,7 @@ export function PortalProfileView() {
                           value={field.value}
                           onValueChange={(val) => field.onChange(val || "")}
                         >
-                          <SelectTrigger className="w-full text-xs h-9">
+                          <SelectTrigger className="w-full h-9 min-h-9 data-[size=default]:h-9 bg-background/50 border-input rounded-lg text-xs sm:text-sm px-3 focus-visible:ring-2 focus-visible:ring-primary shadow-2xs cursor-pointer">
                             <SelectValue placeholder="Select employment status..." />
                           </SelectTrigger>
                           <SelectContent className="text-xs">
@@ -824,7 +875,7 @@ export function PortalProfileView() {
                             value={field.value}
                             onValueChange={(val) => field.onChange(val || "")}
                           >
-                            <SelectTrigger className="w-full text-xs h-9">
+                            <SelectTrigger className="w-full h-9 min-h-9 data-[size=default]:h-9 bg-background/50 border-input rounded-lg text-xs sm:text-sm px-3 focus-visible:ring-2 focus-visible:ring-primary shadow-2xs cursor-pointer">
                               <SelectValue placeholder="Select ID document..." />
                             </SelectTrigger>
                             <SelectContent className="text-xs">
@@ -890,17 +941,22 @@ export function PortalProfileView() {
                 Contact & Residential Details
               </CardTitle>
               <CardDescription className="text-xs text-muted-foreground">
-                Your reachable phone number and home address are used for training centre assignment and class dispatch.
+                Your reachable phone number and home address are used for
+                training centre assignment and class dispatch.
               </CardDescription>
             </CardHeader>
 
             <CardContent className="p-6">
-              <form onSubmit={handleContactSubmit(onSaveContact)} className="space-y-5">
+              <form
+                onSubmit={handleContactSubmit(onSaveContact)}
+                className="space-y-5"
+              >
                 {/* Phones */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="space-y-1.5">
                     <Label className="text-xs font-semibold text-foreground">
-                      Primary Phone Number <span className="text-destructive">*</span>
+                      Primary Phone Number{" "}
+                      <span className="text-destructive">*</span>
                     </Label>
                     <Input
                       {...registerContact("phone")}
@@ -908,7 +964,8 @@ export function PortalProfileView() {
                       className="text-xs h-9 font-mono"
                     />
                     <p className="text-[10px] text-muted-foreground">
-                      Receives attendance reminders and official Foundation SMS alerts.
+                      Receives attendance reminders and official Foundation SMS
+                      alerts.
                     </p>
                     {contactErrors.phone && (
                       <p className="text-[11px] text-destructive font-medium">
@@ -935,7 +992,8 @@ export function PortalProfileView() {
                 {/* Street Address */}
                 <div className="space-y-1.5">
                   <Label className="text-xs font-semibold text-foreground">
-                    Residential Street Address <span className="text-destructive">*</span>
+                    Residential Street Address{" "}
+                    <span className="text-destructive">*</span>
                   </Label>
                   <Input
                     {...registerContact("address")}
@@ -953,7 +1011,8 @@ export function PortalProfileView() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="space-y-1.5">
                     <Label className="text-xs font-semibold text-foreground">
-                      State of Residence <span className="text-destructive">*</span>
+                      State of Residence{" "}
+                      <span className="text-destructive">*</span>
                     </Label>
                     <Input
                       {...registerContact("stateOfResidence")}
@@ -969,7 +1028,8 @@ export function PortalProfileView() {
 
                   <div className="space-y-1.5">
                     <Label className="text-xs font-semibold text-foreground">
-                      LGA of Residence <span className="text-destructive">*</span>
+                      LGA of Residence{" "}
+                      <span className="text-destructive">*</span>
                     </Label>
                     <Input
                       {...registerContact("lgaOfResidence")}
@@ -1022,23 +1082,31 @@ export function PortalProfileView() {
                 Emergency Contact Person
               </CardTitle>
               <CardDescription className="text-xs text-muted-foreground">
-                In compliance with workshop safety regulations, provide a reliable contact to notify in case of an emergency during training sessions.
+                In compliance with workshop safety regulations, provide a
+                reliable contact to notify in case of an emergency during
+                training sessions.
               </CardDescription>
             </CardHeader>
 
             <CardContent className="p-6">
-              <form onSubmit={handleEmergencySubmit(onSaveEmergency)} className="space-y-5">
+              <form
+                onSubmit={handleEmergencySubmit(onSaveEmergency)}
+                className="space-y-5"
+              >
                 <div className="p-3.5 rounded-xl bg-primary/5 border border-primary/20 text-xs text-primary flex items-start gap-2.5">
                   <ShieldAlert className="h-4 w-4 shrink-0 mt-0.5" />
                   <p className="text-[11px] leading-relaxed">
-                    This person will only be contacted in urgent safety situations or medical emergencies while you are on campus at an Adele Foundation training centre.
+                    This person will only be contacted in urgent safety
+                    situations or medical emergencies while you are on campus at
+                    an Adele Foundation training centre.
                   </p>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                   <div className="space-y-1.5">
                     <Label className="text-xs font-semibold text-foreground">
-                      Contact Full Name <span className="text-destructive">*</span>
+                      Contact Full Name{" "}
+                      <span className="text-destructive">*</span>
                     </Label>
                     <Input
                       {...registerEmergency("emergencyName")}
@@ -1070,7 +1138,8 @@ export function PortalProfileView() {
 
                   <div className="space-y-1.5">
                     <Label className="text-xs font-semibold text-foreground">
-                      Emergency Phone <span className="text-destructive">*</span>
+                      Emergency Phone{" "}
+                      <span className="text-destructive">*</span>
                     </Label>
                     <Input
                       {...registerEmergency("emergencyPhone")}
@@ -1124,15 +1193,20 @@ export function PortalProfileView() {
                   Change Account Password
                 </CardTitle>
                 <CardDescription className="text-xs text-muted-foreground">
-                  Update your password regularly to protect your trainee wallet, assessment records, and certificates.
+                  Update your password regularly to protect your trainee wallet,
+                  assessment records, and certificates.
                 </CardDescription>
               </CardHeader>
 
               <CardContent className="p-6">
-                <form onSubmit={handlePasswordSubmit(onSavePassword)} className="space-y-4 max-w-lg">
+                <form
+                  onSubmit={handlePasswordSubmit(onSavePassword)}
+                  className="space-y-4 max-w-lg"
+                >
                   <div className="space-y-1.5">
                     <Label className="text-xs font-semibold text-foreground">
-                      Current Password <span className="text-destructive">*</span>
+                      Current Password{" "}
+                      <span className="text-destructive">*</span>
                     </Label>
                     <div className="relative">
                       <Input
@@ -1192,7 +1266,8 @@ export function PortalProfileView() {
 
                   <div className="space-y-1.5">
                     <Label className="text-xs font-semibold text-foreground">
-                      Confirm New Password <span className="text-destructive">*</span>
+                      Confirm New Password{" "}
+                      <span className="text-destructive">*</span>
                     </Label>
                     <div className="relative">
                       <Input
@@ -1269,7 +1344,10 @@ export function PortalProfileView() {
                   {profile?.biometricRegistered ? (
                     <span className="font-semibold text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5">
                       <Fingerprint className="h-3.5 w-3.5 text-emerald-500" />
-                      Enrolled & Verified {profile?.biometricIdentifier ? `(${profile.biometricIdentifier})` : ""}
+                      Enrolled & Verified{" "}
+                      {profile?.biometricIdentifier
+                        ? `(${profile.biometricIdentifier})`
+                        : ""}
                     </span>
                   ) : (
                     <span className="font-semibold text-amber-600 dark:text-amber-400 flex items-center gap-1.5">
@@ -1287,8 +1365,8 @@ export function PortalProfileView() {
                     {user?.createdAt
                       ? formatDate(user.createdAt)
                       : (profile as any)?.createdAt
-                      ? formatDate((profile as any).createdAt)
-                      : "Active Trainee 2026"}
+                        ? formatDate((profile as any).createdAt)
+                        : "Active Trainee 2026"}
                   </span>
                 </div>
               </div>

@@ -30,16 +30,18 @@ export default function AuthLayout({
             <Link
               href="/"
               title="Return to Foundation Home"
-              className="inline-flex items-center gap-2 group"
+              className="inline-flex items-center gap-2 group/logo"
             >
-              <Logo className="h-9 w-auto group-hover:scale-105 transition-transform" />
+              <div className="p-2 rounded-2xl bg-white shadow-lg flex items-center justify-center">
+                <Logo className="h-8 w-auto" />
+              </div>
             </Link>
             <div className="text-left">
               <p className="text-xs font-bold tracking-tight text-foreground leading-none">
-                ADELE FOUNDATION
+                ADELE EMPOWERMENT FOUNDATION
               </p>
               <p className="text-[10px] text-muted-foreground font-medium mt-0.5">
-                Skills Training
+                Portal
               </p>
             </div>
           </div>

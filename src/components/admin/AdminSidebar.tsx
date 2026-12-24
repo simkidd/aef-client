@@ -92,7 +92,10 @@ export function AdminSidebar() {
     ) {
       return true;
     }
-    if (href === "/admin/programs" && normalizedPath.startsWith("/admin/programs/")) {
+    if (
+      href === "/admin/programs" &&
+      normalizedPath.startsWith("/admin/programs/")
+    ) {
       return true;
     }
 
@@ -101,7 +104,8 @@ export function AdminSidebar() {
         (otherHref) =>
           otherHref !== href &&
           otherHref.length > href.length &&
-          (normalizedPath === otherHref || normalizedPath.startsWith(otherHref + "/")),
+          (normalizedPath === otherHref ||
+            normalizedPath.startsWith(otherHref + "/")),
       );
       return !hasMoreSpecificMatch;
     }
@@ -132,7 +136,10 @@ export function AdminSidebar() {
             />
           </div>
           <div className="flex flex-col overflow-hidden">
-            <span className="text-sm font-bold text-slate-900 dark:text-slate-100 tracking-tight leading-none truncate font-heading">
+            <span
+              className="text-sm font-bold text-slate-900 dark:text-slate-100 tracking-tight leading-none truncate font-heading"
+              title="Adele Empowerment Foundation"
+            >
               AEF
             </span>
             <span className="text-[10px] font-semibold text-primary uppercase tracking-widest dark:text-primary mt-1">

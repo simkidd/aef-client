@@ -8,12 +8,7 @@ import { Button } from "../ui/button";
 import { SidebarTrigger } from "../ui/sidebar";
 import { ThemeToggle } from "../ui/theme-toggle";
 import { Input } from "../ui/input";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from "../ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "../ui/dialog";
 import { useAuthStore } from "@/stores/auth.store";
 import { ADMIN_NAV_GROUPS } from "@/config/admin-navigation.config";
 import { NotificationDropdown } from "../common/NotificationDropdown";
@@ -52,9 +47,17 @@ export function AdminHeader() {
       for (const item of group.items) {
         const matches =
           normalizedPath === item.href ||
-          (item.href !== "/admin" && normalizedPath.startsWith(item.href + "/"));
-        if (matches && (!bestMatch || item.href.length > bestMatch.href.length)) {
-          bestMatch = { group: group.group, label: item.label, href: item.href };
+          (item.href !== "/admin" &&
+            normalizedPath.startsWith(item.href + "/"));
+        if (
+          matches &&
+          (!bestMatch || item.href.length > bestMatch.href.length)
+        ) {
+          bestMatch = {
+            group: group.group,
+            label: item.label,
+            href: item.href,
+          };
         }
       }
     }

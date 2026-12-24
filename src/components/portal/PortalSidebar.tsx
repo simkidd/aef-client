@@ -122,6 +122,18 @@ export function PortalSidebar() {
     return items;
   }, [isEnrolledOrTrained, hasCertificates]);
 
+  const normalizedPath =
+    pathname === "/"
+      ? "/portal"
+      : pathname.startsWith("/portal")
+        ? pathname
+        : `/portal${pathname}`;
+
+  const isItemActive = (href: string) => {
+    if (normalizedPath === href) return true;
+    if (href === "/portal") return false;
+  };
+
   return (
     <Sidebar
       variant="floating"
@@ -135,7 +147,7 @@ export function PortalSidebar() {
           onClick={closeMobileSidebar}
           className="flex items-center gap-3 group"
         >
-          <div className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white p-1 shadow-sm border border-slate-100 dark:border-slate-800 dark:bg-slate-900 group-hover:scale-105 transition-transform">
+          <div className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white p-1 shadow-sm border border-slate-100">
             <Image
               src="/logos/adele-logo.png"
               alt="Adele Empowerment Foundation"
@@ -146,11 +158,14 @@ export function PortalSidebar() {
             />
           </div>
           <div className="flex flex-col overflow-hidden">
-            <span className="text-sm font-bold text-slate-900 dark:text-slate-100 tracking-tight leading-none truncate font-heading">
-              ADELE FOUNDATION
+            <span
+              className="text-sm font-bold text-slate-900 dark:text-slate-100 tracking-tight leading-none truncate font-heading"
+              title="Adele Empowerment Foundation"
+            >
+              AEF
             </span>
             <span className="text-[11px] font-medium text-primary dark:text-primary mt-1">
-              Beneficiary Portal
+              Portal
             </span>
           </div>
         </Link>
@@ -160,7 +175,7 @@ export function PortalSidebar() {
       <SidebarContent className="px-2 py-3">
         <SidebarMenu className="gap-1">
           {navItems.map((item) => {
-            const isActive = pathname === item.href;
+            const isActive = isItemActive(item.href);
             const Icon = item.icon;
             return (
               <SidebarMenuItem key={item.href}>
