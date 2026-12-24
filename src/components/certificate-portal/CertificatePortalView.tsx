@@ -115,31 +115,25 @@ export function CertificatePortalView() {
   if (!trainee) return null;
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex flex-col">
+    <div className="min-h-dvh bg-slate-50 dark:bg-slate-950 flex flex-col">
       {/* Top Bar */}
       <header className="sticky top-0 z-30 border-b border-border bg-background/95 backdrop-blur">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <Logo size={38} href="/certificate-portal" />
-            <div>
-              <h1 className="text-sm sm:text-base font-bold leading-tight">
+            <div className="p-2 rounded-2xl bg-white shadow-lg flex items-center justify-center">
+              <Logo className="h-8 w-auto" />
+            </div>
+            <div className="text-left">
+              <p className="text-xs font-bold tracking-tight text-foreground leading-none">
+                ADELE EMPOWERMENT FOUNDATION
+              </p>
+              <p className="text-[10px] text-muted-foreground font-medium mt-0.5">
                 Certificate Portal
-              </h1>
-              <p className="text-xs text-muted-foreground hidden sm:block">
-                Adele Empowerment Foundation
               </p>
             </div>
           </div>
 
           <div className="flex items-center gap-3">
-            <div className="text-right hidden sm:block">
-              <p className="text-xs font-semibold leading-none">
-                {trainee.fullName}
-              </p>
-              <p className="text-[11px] text-muted-foreground mt-0.5">
-                {trainee.email}
-              </p>
-            </div>
             <Button variant="outline" size="sm" onClick={handleLogout}>
               <LogOut className="h-4 w-4 mr-1.5" />
               Sign Out
@@ -243,21 +237,6 @@ export function CertificatePortalView() {
                   Download Certificate (PDF)
                 </>
               )}
-            </Button>
-
-            <Button
-              variant="outline"
-              onClick={() =>
-                window.open(
-                  `/verify/${trainee.verificationCode}`,
-                  "_blank",
-                  "noopener,noreferrer",
-                )
-              }
-              className="w-full gap-2 cursor-pointer"
-            >
-              <ExternalLink className="h-4 w-4" />
-              Public Verification
             </Button>
           </CardFooter>
         </Card>
