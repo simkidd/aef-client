@@ -179,7 +179,7 @@ export default function CertificateVerifyView({
           </ScrollReveal>
         ) : (
           <ScrollReveal distance={20} duration={450}>
-            <Card className="border-border shadow-lg overflow-hidden bg-card print:shadow-none py-0">
+            <Card className="border-border shadow-lg overflow-hidden bg-card print:shadow-none py-0 gap-0">
               {/* Top Trust Accent Bar */}
               <div
                 className={`h-1.5 w-full ${

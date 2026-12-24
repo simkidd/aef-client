@@ -30,6 +30,7 @@ export interface PastTraineeRecord {
   signatoryName: string;
   signatoryTitle: string;
   issuingOrganization: string;
+  passportUrl?: string;
   credentialsEmailSent: boolean;
   credentialsEmailSentAt?: string;
   lastLoginAt?: string;
@@ -133,6 +134,17 @@ export const pastTraineePortalApi = {
       responseType: "blob",
     });
     return res.data;
+  },
+
+  uploadMyPassport: async (
+    file: File
+  ): Promise<{ passportUrl: string; trainee: PastTraineeRecord }> => {
+    const form = new FormData();
+    form.append("image", file);
+    const res = await portalAxios.post("/past-trainees/me/passport", form, {
+      headers: { "Content-Type": "multipart/form-data" },
+    });
+    return res.data.data;
   },
 };
 

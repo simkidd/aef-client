@@ -12,3 +12,4 @@ export * from './useOrgMutations';
 export * from './useBiometricMutations';
 export * from './useAdminMutations';
 export * from './useGalleryMutations';
+export * from './usePastTraineeMutations';
