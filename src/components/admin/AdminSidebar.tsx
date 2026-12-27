@@ -250,11 +250,7 @@ export function AdminSidebar() {
           </div>
         ) : (
           <div className="flex items-center justify-between gap-2 p-2 rounded-xl bg-slate-50 dark:bg-slate-900/60">
-            <Link
-              href={toAdminHref("/admin/profile")}
-              onClick={closeMobileSidebar}
-              className="flex items-center gap-2.5 min-w-0 flex-1 hover:opacity-90 transition-opacity"
-            >
+            <div className="flex items-center gap-2.5 min-w-0 flex-1 hover:opacity-90 transition-opacity">
               <div className="h-9 w-9 rounded-xl bg-primary text-primary-foreground flex items-center justify-center font-bold text-xs shrink-0 shadow-xs">
                 {user?.firstName?.[0] || "A"}
               </div>
@@ -266,7 +262,7 @@ export function AdminSidebar() {
                   {user?.roles?.[0] || "Administrator"}
                 </span>
               </div>
-            </Link>
+            </div>
 
             <Popover open={isUserMenuOpen} onOpenChange={setIsUserMenuOpen}>
               <PopoverTrigger
@@ -285,7 +281,9 @@ export function AdminSidebar() {
               >
                 <div className="px-2.5 py-2 border-b border-slate-100 dark:border-slate-800 mb-1">
                   <p className="text-xs font-bold text-slate-900 dark:text-slate-100 truncate">
-                    {user ? `${user.firstName} ${user.lastName}` : "Staff Member"}
+                    {user
+                      ? `${user.firstName} ${user.lastName}`
+                      : "Staff Member"}
                   </p>
                   <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
                     {user?.email || user?.roles?.[0] || "Administrator"}
