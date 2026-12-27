@@ -34,6 +34,8 @@ export interface PastTraineeRecord {
   credentialsEmailSent: boolean;
   credentialsEmailSentAt?: string;
   lastLoginAt?: string;
+  certificateDownloadedAt?: string;
+  downloadCount?: number;
   isActive: boolean;
   createdAt: string;
 }

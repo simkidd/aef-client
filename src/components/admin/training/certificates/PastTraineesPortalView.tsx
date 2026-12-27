@@ -946,20 +946,21 @@ export const PastTraineesPortalView: React.FC = () => {
                 <TableHead>Certificate #</TableHead>
                 <TableHead>Email Status</TableHead>
                 <TableHead>Last Login</TableHead>
+                <TableHead>Downloaded</TableHead>
                 <TableHead className="text-right">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {isLoadingList ? (
                 <TableRow>
-                  <TableCell colSpan={7} className="text-center py-8">
+                  <TableCell colSpan={8} className="text-center py-8">
                     <Loader2 className="h-5 w-5 animate-spin mx-auto text-muted-foreground" />
                   </TableCell>
                 </TableRow>
               ) : filteredRecords.length === 0 ? (
                 <TableRow>
                   <TableCell
-                    colSpan={7}
+                    colSpan={8}
                     className="text-center py-8 text-sm text-muted-foreground"
                   >
                     No past trainee accounts created yet.
@@ -1009,6 +1010,23 @@ export const PastTraineesPortalView: React.FC = () => {
                     </TableCell>
                     <TableCell className="text-xs text-muted-foreground">
                       {rec.lastLoginAt ? formatDate(rec.lastLoginAt) : "Never"}
+                    </TableCell>
+                    <TableCell className="text-xs">
+                      {rec.certificateDownloadedAt ? (
+                        <div className="flex flex-col gap-0.5">
+                          <span className="inline-flex items-center gap-1 font-medium text-emerald-700 dark:text-emerald-400">
+                            <CheckCircle2 className="h-3 w-3 shrink-0" />
+                            {formatDate(rec.certificateDownloadedAt)}
+                          </span>
+                          {(rec.downloadCount ?? 0) > 1 && (
+                            <span className="text-[11px] text-muted-foreground">
+                              {rec.downloadCount} downloads
+                            </span>
+                          )}
+                        </div>
+                      ) : (
+                        <span className="text-muted-foreground">Not yet</span>
+                      )}
                     </TableCell>
                     <TableCell className="text-right">
                       <div className="inline-flex items-center gap-1">
